@@ -115,3 +115,17 @@ for (const width of [1440, 390]) {
     await expect(page).toHaveScreenshot(`home-${width}.png`, { maxDiffPixelRatio: 0.01, fullPage: true });
   });
 }
+
+test.describe("key-moment chips (S3)", () => {
+  const cases: [string, RegExp | string][] = [
+    ["Toss", "0.0"], ["Chase", "0.0"], ["31/4", "6.1"], ["Kohli v Rauf", "18.4"], ["Last over", "19.0"], ["Free hit", "19.3"], ["Last ball", "19.5"],
+  ];
+  for (const [label, overs] of cases) {
+    test(`"${label}" jumps to ${overs} overs`, async ({ page }) => {
+      await page.goto("/?at=1.10.0&paused=1");
+      await page.getByTestId(`moment-${label}`).click();
+      await expect(page.getByTestId("over-counter")).toHaveText(overs);
+      if (label === "Free hit") await expect(page.getByText("Free hit next ball.")).toBeVisible();
+    });
+  }
+});

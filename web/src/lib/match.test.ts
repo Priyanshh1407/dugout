@@ -1,6 +1,6 @@
 import { describe, expect, it, test } from "vitest";
 import matchJson from "../../public/data/match.json";
-import { chipFor, indexFromAt, inningsSummary, maskSnapshot, momentLine, positions, snapshot, type MatchData } from "./match";
+import { chipFor, indexFromAt, inningsSummary, keyMoments, maskSnapshot, momentLine, positions, snapshot, type MatchData } from "./match";
 
 const m = matchJson as unknown as MatchData;
 const all = positions(m);
@@ -70,5 +70,21 @@ describe("Phase 6 helpers", () => {
     expect(inningsSummary(m, 1)).toBe("Pakistan finished on 159/8 (Arshdeep Singh 3, Hardik Pandya 3 wickets). India need 160.");
     expect(inningsSummary(m, 2)).toBe(
       "India won off the last ball. Pakistan were left with Mohammad Nawaz for the 20th: Shaheen Shah Afridi, Naseem Shah, Haris Rauf and Shadab Khan had bowled out.");
+  });
+});
+
+describe("key moments (S3)", () => {
+  const km = (label: string) => keyMoments(m).find((x) => x.label === label)!;
+  it("finds the drama in the data", () => {
+    expect(keyMoments(m).map((x) => x.label)).toEqual(["Toss", "Chase", "31/4", "Kohli v Rauf", "Last over", "Free hit", "Last ball"]);
+  });
+  it("each chip lands on the right ball", () => {
+    expect(snapshot(m, all[km("31/4").index]).score).toBe(31);
+    const six = snapshot(m, all[km("Kohli v Rauf").index]);
+    expect([six.overs, six.score, six.inn.balls[six.pos.d].runs_batter]).toEqual(["18.4", 132, 6]); // next ball is the first six; 132 + 12 = 144 before the 20th
+    expect(snapshot(m, all[km("Last over").index]).overs).toBe("19.0");
+    expect(snapshot(m, all[km("Free hit").index]).freeHitNext).toBe(true);
+    const lb = snapshot(m, all[km("Last ball").index]);
+    expect([lb.need, lb.ballsLeft]).toEqual([2, 1]);
   });
 });

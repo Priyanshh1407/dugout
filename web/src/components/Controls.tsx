@@ -1,5 +1,6 @@
 "use client";
-import { indexFromAt, type MatchData, type Pos } from "@/lib/match";
+import { useMemo } from "react";
+import { keyMoments, type MatchData, type Pos } from "@/lib/match";
 import { useReplay } from "@/lib/store";
 
 export function Controls({ m, all }: { m: MatchData; all: Pos[] }) {
@@ -13,7 +14,7 @@ export function Controls({ m, all }: { m: MatchData; all: Pos[] }) {
     while (i < total - 1 && all[i].innings === pos.innings && (inn.balls[all[i].d]?.over ?? 21) === cur) i++;
     setIndex(i);
   };
-  const jumps: [string, string][] = [["Toss", "1.0.0"], ["Chase", "2.0.0"], ["31/4", "2.6.1"], ["Last over", "2.19.0"]];
+  const moments = useMemo(() => keyMoments(m), [m]);
   return (
     <section className="controls" aria-label="Replay controls">
       <button type="button" className="play" aria-label={playing ? "Pause" : "Play"} onClick={() => setPlaying(!playing)}>
@@ -31,8 +32,9 @@ export function Controls({ m, all }: { m: MatchData; all: Pos[] }) {
           style={{ ["--split" as string]: `${(n1 / total) * 100}%`, ["--at" as string]: `${(index / (total - 1)) * 100}%` }} />
       </label>
       <nav className="jumps" aria-label="Jump to">
-        {jumps.map(([label, at]) => (
-          <button key={at} type="button" onClick={() => setIndex(indexFromAt(m, at))}>{label}</button>
+        {moments.map((k) => (
+          <button key={k.label} type="button" title={k.title} aria-current={k.index === index ? "step" : undefined}
+            data-testid={`moment-${k.label}`} onClick={() => setIndex(k.index)}>{k.label}</button>
         ))}
       </nav>
     </section>

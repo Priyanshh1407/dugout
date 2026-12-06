@@ -171,3 +171,30 @@ export function inningsSummary(m: MatchData, n: 1 | 2): string {
   const lastLine = last && out.length ? ` ${inn.bowling_team} were left with ${show(m, last)} for the 20th: ${list} had bowled out.` : "";
   return `${m.timeline.match.winner} won off the last ball.${lastLine}`;
 }
+
+export type Moment = { label: string; title: string; index: number };
+
+/** Jump chips to the drama, found in the data (not hard-coded positions). */
+export function keyMoments(m: MatchData): Moment[] {
+  const all = positions(m);
+  const at = (innings: 1 | 2, d: number) => all.findIndex((p) => p.innings === innings && p.d === d);
+  const chase = inningsOf(m, 2).balls;
+  const out: Moment[] = [
+    { label: "Toss", title: "Start of the match", index: 0 },
+    { label: "Chase", title: "Start of India's chase", index: at(2, 0) },
+  ];
+  const fourth = chase.findIndex((b) => b.wickets === 4);
+  if (fourth >= 0) out.push({ label: `${chase[fourth].score}/4`, title: `India ${chase[fourth].score}/4`, index: at(2, fourth + 1) });
+  const sixes = chase.findIndex((b, i) => b.runs_batter === 6 && chase[i + 1]?.runs_batter === 6 && b.over >= 19);
+  if (sixes >= 0) out.push({ label: `${surname(m, chase[sixes].batter)} v ${surname(m, chase[sixes].bowler)}`,
+    title: `${show(m, chase[sixes].batter)}'s back-to-back sixes off ${show(m, chase[sixes].bowler)}`, index: at(2, sixes) });
+  const last = chase.findIndex((b) => b.over === 20);
+  if (last >= 0) out.push({ label: "Last over", title: "The 20th over", index: at(2, last) });
+  const nb = chase.findIndex((b) => b.over === 20 && b.extra_type === "noballs");
+  if (nb >= 0) out.push({ label: "Free hit", title: "After the no-ball: free hit", index: at(2, nb + 1) });
+  // the last legal ball, backed up over any wides/no-balls bowled before it (2 off 1, then the wide)
+  let lb = chase.length - 1;
+  while (lb > 0 && !chase[lb - 1].is_legal) lb--;
+  out.push({ label: "Last ball", title: "The final ball", index: at(2, lb) });
+  return out.filter((x) => x.index >= 0);
+}

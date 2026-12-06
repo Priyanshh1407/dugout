@@ -243,7 +243,8 @@ body::after {                             /* film grain, so the dark has texture
 .scrub input::-moz-range-progress { height: 3px; background: var(--live); }
 .scrub input::-webkit-slider-thumb { appearance: none; width: 15px; height: 15px; margin-top: -6px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 12px rgba(var(--lamp), 0.8); }
 .scrub input::-moz-range-thumb { width: 15px; height: 15px; border: 0; border-radius: 50%; background: var(--ink); }
-.jumps { display: flex; gap: 1.1rem; }
+.jumps { display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; }
+.jumps button[aria-current] { color: var(--live-small); }
 .jumps button { font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-dim); }
 .jumps button:hover { color: var(--live-small); }
 
@@ -497,7 +498,7 @@ p.call-dock .label { margin-right: 0.8rem; }
   .mast-match span + span::before { margin-right: 0.8rem; }
   .pylon { width: 56px; top: 14px; }
   .stats > div { padding-right: 1rem; margin-right: 1rem; }
-  .jumps { width: 100%; justify-content: space-between; }
+  .jumps { width: 100%; gap: 0.5rem 1rem; }
   .worm { overflow-x: auto; }
   .worm svg { min-width: 560px; }
 }
