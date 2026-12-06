@@ -401,3 +401,17 @@ Run: `./tasks.sh test` and `./tasks.sh e2e`. Just these: `cd pipeline && .venv/S
 | 7.5 | Read the note to someone who doesn't follow cricket | They can say what problem it solves |
 | 7.6 | `git tag v1.0-submission && git push origin v1.0-submission` | Tag points at the deployed, CI-green commit |
 | 7.7 | Submit the form; screenshot the confirmation | Before 21:00 |
+
+---
+
+## Stretch (Tier 1 quick wins)
+
+| Item | Automated | Manual |
+|---|---|---|
+| **S1 Share card** | `src/lib/share.test.ts` (score parsing, 253 prerendered scores, wording); `tests/share.spec.ts` (page, 1200×630 PNG wired into `og:image`, impossible score → not-found + noindex, share payload) | Make a call, tap **Share** on your phone; paste the link in WhatsApp → the preview shows the score |
+| **S2 How it works** | `tests/prod-smoke.spec.ts` "how it works" (same numbers as `docs/backtest.md`, chart present); `test_site_copy_of_the_report_matches_docs` | Open `/how-it-works`: 3 lines, then the report |
+| **S3 Key moments** | `match.test.ts` "key moments" (found in the data); `home.spec.ts` one test per chip | Click each chip; "Free hit" shows "Free hit next ball." |
+| **S4 Player cards** | `src/lib/playerCard.test.ts` (Kohli's numbers, sample size, small-sample warning); `home.spec.ts` (keyboard, Esc, axe) | Tap Kohli, then the bowler: every card shows its ball count |
+| **S5 Offline** | `tests/offline.spec.ts` (manifest + icons, `sw.js` not cached, works offline after one visit, `reveals.json` never precached, offline what-if via the rules parser) | On your phone: open the site, Chrome menu → Install app; turn on airplane mode, open it, play the replay |
+
+Run them all: `./tasks.sh test && ./tasks.sh e2e` (47 browser tests).

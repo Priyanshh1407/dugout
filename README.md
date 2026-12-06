@@ -16,6 +16,11 @@ Replay a real T20 match ball by ball, make the captain's call before the captain
 | **Captain's Call** | The replay pauses at real decisions (overs 15-20, every wicket after over 6). Pick before the captain; the captain's choice is revealed after the ball and scored against yours. |
 | **Death Overs** | From over 16 the page heats up: a bowler table with win chances for the over, "16 needed off 6" as the hero, wicket flashes. |
 | **Tap-to-explain** | Every underlined term opens a definition plus what it means at this ball. |
+| **Key moments** | One-tap jumps to 31/4, Kohli's sixes off Rauf, the last over, the free hit and the last ball, found in the data. |
+| **Player cards** | Tap a batter or bowler: what the simulator learned about them, in plain words, with the number of balls it's based on. |
+| **Share** | "I out-captained the captains 3–1" as a link with its own preview image. |
+| **How it works** | `/how-it-works`: three lines, then the full backtest. |
+| **Offline** | Installable; after one visit the replay works with no connection. |
 
 ## Architecture: why it's precomputed and static
 
@@ -39,7 +44,7 @@ web (Next.js) ─► static page reads the JSON; one route (/api/parse) turns ty
 |---|---|---|
 | Python | state machine, simulator, backtest maths, number guard, decisions (85 fast + slow) | `./tasks.sh test`, `./tasks.sh test-slow` |
 | Web unit | parser golden set, fork lookup, scoring, ladder geometry, replay maths | `./tasks.sh test` |
-| Browser | replay, forks, explain, Captain's Call, death overs, axe, 390 px, screenshots (30) | `./tasks.sh e2e` |
+| Browser | replay, forks, explain, Captain's Call, death overs, share, offline, axe, 390 px, screenshots (47) | `./tasks.sh e2e` |
 | Real LLM | golden set against Gemini/Groq (opt-in, uses quota) | `cd web && RUN_LLM_EVAL=1 npx vitest run src/lib/llmParse.eval.test.ts --silent=false` |
 | Production | demo story on the live URL, every 6 h | `cd web && BASE_URL=https://… npx playwright test prod-smoke` |
 
