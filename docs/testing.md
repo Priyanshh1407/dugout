@@ -2,15 +2,22 @@
 
 For every phase, this guide lists the **automated tests** (what they check, the file, and how to run them) and the **manual tests** (what you do by hand and what you should see). Tick a phase off only when both have passed **and** you've seen them pass yourself.
 
-Commands are given for Windows (`.\tasks.ps1 …`). On macOS/Linux and in CI, use `make …`.
+All commands are for **Git Bash** on Windows, and they also work on macOS/Linux. Run them from the repo root unless a step starts with `cd`. CI uses the matching `make` targets. (PowerShell: `.\tasks.ps1 <task>` does the same.)
+
+**One-time setup in a fresh clone (Git Bash):**
+
+```bash
+cd pipeline && python -m venv .venv && .venv/Scripts/pip install -r requirements.txt && cd ..
+cd web && npm ci && npx playwright install chromium && cd ..
+```
 
 | Suite | Command | Runs in CI |
 |---|---|---|
-| Fast unit tests: pytest + Vitest + typecheck + lint | `.\tasks.ps1 test` | Every push |
-| Slow pytest: full match, raw rebuild, backtest | `.\tasks.ps1 test-slow` | Pull requests |
-| Playwright: e2e, axe, visual snapshots | `.\tasks.ps1 e2e` | Pull requests |
-| LLM golden set (real key) | `cd pipeline; .\.venv\Scripts\python.exe -m pytest -m eval` | Never (local only) |
-| Speed benchmark | `cd pipeline; .\.venv\Scripts\python.exe -m pytest tests/test_sim.py -k speed -m "not eval"` | Never (local only) |
+| Fast unit tests: pytest + Vitest + typecheck + lint | `./tasks.sh test` | Every push |
+| Slow pytest: full match, raw rebuild, backtest | `./tasks.sh test-slow` | Pull requests |
+| Playwright: e2e, axe, visual snapshots | `./tasks.sh e2e` | Pull requests |
+| LLM golden set (real key) | `cd pipeline && .venv/Scripts/python.exe -m pytest -m eval` | Never (local only) |
+| Speed benchmark | `cd pipeline && .venv/Scripts/python.exe -m pytest tests/test_sim.py -k speed -m "not eval"` | Never (local only) |
 
 No test in CI downloads from Cricsheet or calls a real LLM.
 
@@ -37,14 +44,14 @@ No test in CI downloads from Cricsheet or calls a real LLM.
 | # | Do | Expect |
 |---|---|---|
 | 0.1 | In a **new folder**: `git clone https://github.com/Priyanshh1407/dugout.git`, then follow **only** the README setup | Everything installs with no extra steps or questions |
-| 0.2 | In that clone, run `.\tasks.ps1 test` | All green, under 1 minute |
-| 0.3 | Run `.\tasks.ps1 e2e` | 3 Playwright tests pass |
-| 0.4 | Run `.\tasks.ps1 dev` and open http://localhost:3000 | Dark green page with "DUGOUT" in the tall display font and an italic serif tagline |
+| 0.2 | In that clone, run `./tasks.sh test` | All green, under 1 minute |
+| 0.3 | Run `./tasks.sh e2e` | 3 Playwright tests pass |
+| 0.4 | Run `./tasks.sh dev` and open http://localhost:3000 | Dark green page with "DUGOUT" in the tall display font and an italic serif tagline |
 | 0.5 | In DevTools, set the device toolbar to iPhone 12 (390 px) | No sideways scroll; title fits |
 | 0.6 | Open the repo's **Actions** tab on GitHub | The latest run is green |
 | 0.7 | Add `assert False` to `pipeline/tests/test_smoke.py`, commit and push | CI goes **red**. Revert, push, and CI goes green again |
-| 0.8 | `git log -p \| Select-String -Pattern "api_key\|sk-\|gho_"` | Nothing real (only `.env.example`'s empty `LLM_API_KEY=`) |
-| 0.9 | `git ls-files \| Select-String "Pit Wall\|Dugout —\|data/raw\|.env$"` | Prints nothing: planning docs, raw data and `.env` aren't tracked |
+| 0.8 | `git log -p \| grep -iE "api_key=.+\|sk-[a-z0-9]\|gho_"` | Nothing real (only `.env.example`'s empty `LLM_API_KEY=`) |
+| 0.9 | `git ls-files \| grep -E "Pit Wall\|Dugout —\|data/raw\|\.env$"` | Prints nothing: planning docs, raw data and `.env` aren't tracked |
 | 0.10 | Import the repo at vercel.com/new (Root Directory: `web`) and open the URL on your phone over mobile data | Same page loads in a few seconds. **(Still to do: needs your Vercel login)** |
 
 ---
@@ -84,17 +91,17 @@ No test in CI downloads from Cricsheet or calls a real LLM.
 
 | # | Do | Expect |
 |---|---|---|
-| 1.1 | `.\tasks.ps1 data` | Prints Pakistan 159/8 and India 160/6, both in 20.0 overs, "India won by 4 wickets" |
+| 1.1 | `./tasks.sh data` | Prints Pakistan 159/8 and India 160/6, both in 20.0 overs, "India won by 4 wickets" |
 | 1.2 | Open `data/processed/ind_pak_2022.json` and look at `innings[0].balls[0]` and `innings[1].balls[0]` | Correct openers and opening bowler; score 0 or 1 after ball 1; `over: 1` |
 | 1.3 | Compare both innings with the official scorecard on espncricinfo.com (search "India v Pakistan T20 World Cup 2022 MCG scorecard") | Same totals, wickets, top scorers and bowling figures (Arshdeep 3/32, Hardik 3/30, Rauf 2/36, Nawaz 2/42) |
 | 1.4 | In the JSON, find India's balls where `wickets` goes from 3 to 4 | Score is 31, over 7 |
 | 1.5 | Look at India's over 20 (`"over": 20` in `innings[1]`) | Nawaz bowls every ball: Pandya out, a no-ball six, a wide with `free_hit: true`, 3 byes with `free_hit: true`, Karthik stumped, a wide, then the winning single with `runs_needed: 0` |
 | 1.6 | Look at `innings[1].bowling_plan` | Shaheen, Naseem, Rauf and Shadab each have 4 overs by over 19; Nawaz has 3 before the 20th |
-| 1.7 | `.\tasks.ps1 corpus`, then open `data/processed/corpus/matches.csv` in Excel | About 1,487 rows, dates 2022–2024 only; `is_demo` is TRUE for exactly one row (1298150) |
+| 1.7 | `./tasks.sh corpus`, then open `data/processed/corpus/matches.csv` in Excel | About 1,487 rows, dates 2022–2024 only; `is_demo` is TRUE for exactly one row (1298150) |
 | 1.8 | Open `data/processed/corpus/skipped.json` | Counts for DLS, no result/tie and reduced overs; no "build error" lines |
 | 1.9 | Filter `matches.csv` to `odd_overs > 0` and spot-check one match on espncricinfo | The miscounted over is real in the source (an umpire error), not our bug |
 | 1.10 | Plot the worm in a notebook or Excel: `score` against `legal_balls` for both innings | Smooth climbs; India flat early (31/4), then steep in overs 18–20 |
-| 1.11 | `.\tasks.ps1 types`, then `git status` | No changes (the TS types are already in sync) |
+| 1.11 | `./tasks.sh types`, then `git status` | No changes (the TS types are already in sync) |
 
 ---
 

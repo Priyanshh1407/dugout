@@ -12,7 +12,7 @@ Needs Python 3.11 and Node 22.
 # pipeline
 cd pipeline
 python -m venv .venv
-.venv/bin/pip install -r requirements.txt      # Windows: .venv\Scripts\pip
+.venv/Scripts/pip install -r requirements.txt   # Git Bash on Windows (macOS/Linux: .venv/bin/pip)
 
 # web
 cd ../web
@@ -31,15 +31,19 @@ unzip -q t20s_male_json.zip -d t20s && unzip -q ipl_json.zip -d ipl
 
 ## Commands
 
-| macOS / Linux | Windows | What it does |
-|---|---|---|
-| `make test` | `.\tasks.ps1 test` | pytest (fast), Vitest, typecheck, lint |
-| `make test-slow` | `.\tasks.ps1 test-slow` | full-match scorecard checks |
-| `make e2e` | `.\tasks.ps1 e2e` | Playwright |
-| `make data` | `.\tasks.ps1 data` | build the demo match JSON + test fixture |
-| `make corpus` | `.\tasks.ps1 corpus` | build the 2022–2024 fitting/backtest corpus |
-| `make types` | `.\tasks.ps1 types` | regenerate TS types from the pydantic models |
-| `make dev` | `.\tasks.ps1 dev` | Next.js dev server on :3000 |
+Run from the repo root in **Git Bash** (Windows), or any shell on macOS/Linux. CI uses the matching `make` targets.
+
+| Command | What it does |
+|---|---|
+| `./tasks.sh test` | pytest (fast), Vitest, typecheck, lint |
+| `./tasks.sh test-slow` | full-match scorecard checks |
+| `./tasks.sh e2e` | Playwright |
+| `./tasks.sh data` | build the demo match JSON + test fixture |
+| `./tasks.sh corpus` | build the 2022–2024 fitting/backtest corpus |
+| `./tasks.sh types` | regenerate TS types from the pydantic models |
+| `./tasks.sh dev` | Next.js dev server on :3000 |
+
+(PowerShell users: `.\tasks.ps1 <task>` does the same.)
 
 ## Layout
 
