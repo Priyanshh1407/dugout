@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Same tasks as the Makefile / tasks.ps1, for Git Bash on Windows (no `make`), macOS and Linux.
-#   ./tasks.sh test | test-slow | e2e | data | corpus | types | dev
+#   ./tasks.sh test | test-slow | e2e | data | corpus | fit | backtest | types | dev
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -17,7 +17,7 @@ needs_py() {
     exit 1
   fi
 }
-case "${1:-}" in test|test-slow|data|corpus|types) needs_py ;; esac
+case "${1:-}" in test|test-slow|data|corpus|fit|backtest|types) needs_py ;; esac
 
 case "${1:-}" in
   test)
@@ -27,7 +27,9 @@ case "${1:-}" in
   e2e)       (cd "$root/web" && npm run e2e) ;;
   data)      (cd "$root/pipeline" && "$py" -m scripts.build_match --fixture) ;;
   corpus)    (cd "$root/pipeline" && "$py" -m scripts.build_corpus) ;;
+  fit)       (cd "$root/pipeline" && "$py" -m scripts.fit) ;;
+  backtest)  (cd "$root/pipeline" && "$py" -m scripts.backtest) ;;
   types)     (cd "$root/pipeline" && "$py" -m scripts.export_schema) && (cd "$root/web" && npm run types:gen) ;;
   dev)       (cd "$root/web" && npm run dev) ;;
-  *) echo "usage: ./tasks.sh {test|test-slow|e2e|data|corpus|types|dev}" >&2; exit 2 ;;
+  *) echo "usage: ./tasks.sh {test|test-slow|e2e|data|corpus|fit|backtest|types|dev}" >&2; exit 2 ;;
 esac

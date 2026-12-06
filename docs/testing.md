@@ -107,63 +107,119 @@ No test in CI downloads from Cricsheet or calls a real LLM.
 
 ## Phase 2 — Ball-by-ball simulator
 
-### Automated (⏳ written during Phase 2, in `pipeline/tests/test_sim.py`)
+### Automated (✅ `pipeline/tests/test_sim.py`, 23 tests)
+
+Run: `./tasks.sh test` (fast ones) and `./tasks.sh test-slow` (speed budget). Just this file: `cd pipeline && .venv/Scripts/python.exe -m pytest tests/test_sim.py -m "slow or not slow" -v`
 
 | Test | Checks |
 |---|---|
-| `test_shrinkage_pulls_small_samples_to_prior` | 10-ball players stay near average; 1,000-ball players keep their own rate |
-| `test_outcome_probs_sum_to_one` | Every phase × batter × bowler row sums to 1 |
-| `test_replay_mode_reproduces_real_innings` | Feeding the real outcomes reproduces score, wickets and the striker on **every ball** of both innings |
-| `test_strike_rotates_on_odd_runs_and_over_end` | State machine: 1 run swaps strike; the end of an over swaps strike; a wicket brings in the next batter |
-| `test_wide_rebowls_and_noball_gives_free_hit` | Extras in the engine match the Phase 1 rules |
-| `test_chase_stops_when_target_reached` | No balls are simulated after the target is passed |
-| `test_win_probs_sum_to_one` | P(IND) + P(PAK) (+ tie) = 1 |
-| `test_seed_reproducible` | Same seed gives identical output |
-| `test_seed_stability` | Different seed changes the headline win probability by < 2 points at n = 5,000 |
-| `test_common_random_numbers` | A no-change fork gives exactly the baseline result |
-| `test_more_runs_needed_lowers_chase_odds` | Monotonicity sanity check |
-| `test_bowl_over_swap_keeps_quotas` | A swap never gives anyone 5 overs |
-| `test_fifth_over_refused` / `test_back_to_back_refused` / `test_unknown_player_refused` | Illegal forks are refused with a readable reason |
-| `test_speed_budget` (local only) | 5,000 runs × full innings < 1 s |
+| `test_shrinkage_pulls_small_samples_to_prior` | A 10-ball player stays near 1.0; a 1,000-ball player keeps their own rate; no data gives exactly 1 |
+| `test_fitted_rates_are_sensible` | Each phase's outcome probabilities sum to 1; wicket rate 3–10% per delivery; death overs have more boundaries than middle overs |
+| `test_fit_recovers_a_strong_batter` | Synthetic data where one batter hits fours twice as often: the fit finds a multiplier > 1.6 for them and < 1.1 for the others |
+| `test_replay_mode_reproduces_real_innings` | The real outcomes fed through the engine give the **exact** score, wickets and legal balls after every one of the 251 deliveries; the striker matches on ≥ 97% of balls |
+| `test_complete_plan_is_legal` | Filling unbowled overs never breaks the 4-over quota or the no-consecutive-overs rule |
+| `test_free_hit_never_takes_a_wicket` | With fake "every ball is a wicket" params, a free hit gives no wicket and a normal ball does |
+| `test_win_probs_sum_to_one` / `test_full_match_from_first_ball_sums_to_one` | P(India) + P(Pakistan) + P(tie) = 1 (chase only, and the full match from ball 1) |
+| `test_seed_reproducible` | Same seed gives an identical result |
+| `test_seed_stability` | Seeds 1 and 2 at n = 5,000 differ by < 2 points |
+| `test_no_change_fork_equals_baseline` | Common random numbers: a fork that changes nothing is identical to the baseline |
+| `test_more_runs_needed_lowers_chase_odds` | Target −20 gives better chase odds than target +20 |
+| `test_band_widens_then_closes` | The 10–90% band widens with more balls left; p10 ≤ p50 ≤ p90 everywhere |
+| `test_end_of_innings_state_is_final` | Simulating from after the last ball gives India 100% |
+| `test_bowl_over_swap_keeps_quotas` | "Shadab bowls the 20th" swaps with Nawaz's 14th and keeps every quota ≤ 4 |
+| `test_fifth_over_refused` / `test_back_to_back_refused` / `test_past_over_refused` / `test_unknown_player_refused` | Illegal forks are refused with a readable reason |
+| `test_promote_batter` | Promotion moves a batter to "next in"; promoting someone already batting is refused |
+| `test_form_spread_widens_the_range` | Turning on the per-innings form factor (σ = 0.3) widens the 10–90% range |
+| `test_committed_params_use_tuned_sigma` | The committed params.json carries the tuned σ = 0.3 |
+| `test_speed_budget` (slow) | 5,000 runs of a full chase finish in < 1 s |
 
 ### Manual
 
+Run each block from the repo root in Git Bash.
+
 | # | Do | Expect |
 |---|---|---|
-| 2.1 | Print the fitted params | Death-over boundary rate > middle; wicket rate per ball about 4–6%; Kohli's boundary multiplier in the death overs > 1 |
-| 2.2 | Win probability at the start of India's chase | Plausible (roughly 45–60%), not 5% or 95% |
-| 2.3 | Win probability at 31/4 | Drops sharply for India |
-| 2.4 | Win probability before the 20th over (16 needed off 6) | Pakistan clear favourites |
-| 2.5 | Fork: Shadab's 14th over swapped to the 20th | The engine runs; the swap is legal; Pakistan's win probability changes (in either direction; write down which) |
-| 2.6 | Fork: a part-timer bowls the 19th | India's odds rise |
-| 2.7 | Same fork with n = 500 and n = 5,000 | Headline odds agree within a few points |
-| 2.8 | Plot the median worm and its 10–90% band | The band widens as more balls remain and narrows to a point at the end |
+| 2.1 | `./tasks.sh fit` | "fitted on 852 matches"; beta = 0.0; three phase rows where death has the highest 4 / 6 / W |
+| 2.2 | Kohli's and Shaheen's multipliers (command below) | Kohli W < 1 (gets out less than average); Shaheen 6 < 1 (concedes fewer sixes) |
+| 2.3 | Key moments (command below) | Start of chase: India favourites; at 31/4 (over 8): India < 10%; before the 20th (16 off 6): India ~10% with a few % tie |
+| 2.4 | The forks (same command) | "Shadab bowls the 20th" runs and is legal; "Rauf bowls the 20th" from over 20 is **refused** (he has bowled 4) |
+| 2.5 | Same state at n = 500 vs 5,000 | Headline odds agree within a few points |
+| 2.6 | Worm band (command below) | Band width grows over the chase; p10 ≤ p50 ≤ p90 |
+
+```bash
+# 2.2 player multipliers
+pipeline/.venv/Scripts/python.exe -c "
+import sys; sys.path.insert(0,'pipeline')
+from app.sim.engine import load_params; p=load_params(); o=p.meta['outcomes']
+print('Kohli  ', dict(zip(o, p.bat['V Kohli'])))
+print('Shaheen', dict(zip(o, p.bowl['Shaheen Shah Afridi'])))"
+
+# 2.3 / 2.4 / 2.5 key moments and forks
+cd pipeline && .venv/Scripts/python.exe -c "
+from app.data.models import MatchTimeline
+from app.sim.state import state_at, BowlOver
+from app.sim.engine import simulate
+tl=MatchTimeline.model_validate_json(open('../data/processed/ind_pak_2022.json',encoding='utf-8').read())
+for label, st, acts in [('start of chase', state_at(tl,2,1), None), ('31/4, over 8', state_at(tl,2,8), None),
+    ('before 20th', state_at(tl,2,20), None), ('over 14 baseline', state_at(tl,2,14), None),
+    ('Shadab bowls 20th', state_at(tl,2,14), [BowlOver(bowler='Shadab Khan', over=20)]),
+    ('Rauf bowls 20th', state_at(tl,2,20), [BowlOver(bowler='Haris Rauf', over=20)])]:
+    r = simulate(st, acts, n=5000, seed=42)
+    print(f'{label:18}', 'REFUSED: '+r.reason if r.refused else f'India {r.win_prob[\"India\"]:.1%}  tie {r.tie_prob:.1%}')
+r500 = simulate(state_at(tl,2,1), n=500, seed=42); print('n=500 start of chase:', f'{r500.win_prob[\"India\"]:.1%}')"; cd ..
+
+# 2.6 worm band from the start of the chase
+cd pipeline && .venv/Scripts/python.exe -c "
+from app.data.models import MatchTimeline
+from app.sim.state import state_at
+from app.sim.engine import simulate
+tl=MatchTimeline.model_validate_json(open('../data/processed/ind_pak_2022.json',encoding='utf-8').read())
+for b in simulate(state_at(tl,2,1), n=3000).projection(2).worm: print(b.over, b.p10, b.p50, b.p90)"; cd ..
+```
 
 ---
 
 ## Phase 3 — Backtest
 
-### Automated (⏳ `pipeline/tests/test_backtest.py`, most marked slow)
+### Automated (✅ `pipeline/tests/test_backtest.py`)
+
+Run: `./tasks.sh test` (fast) and `./tasks.sh test-slow` (exit criteria on the committed 40-match 2024 sample). Just this file: `cd pipeline && .venv/Scripts/python.exe -m pytest tests/test_backtest.py -m "slow or not slow" -v`
 
 | Test | Checks |
 |---|---|
-| `test_demo_match_excluded` | 1298150 isn't in the fit or test sets |
-| `test_no_time_leak` | Latest fit date < earliest test date (fit on 2022–23, test on 2024) |
-| `test_brier_matches_hand_calc` | The Brier score function is right on a 3-match toy example |
-| `test_coverage_matches_hand_calc` | Interval coverage is right on a toy example |
-| `test_beats_run_rate_projection` (slow) | Score MAE at over 10 < the run-rate projection's |
-| `test_brier_close_to_logistic` (slow) | Brier < 0.25, and within 0.01 of the logistic baseline |
-| `test_interval_coverage_is_calibrated` (slow) | 80% interval coverage is between 70% and 90% |
+| `test_brier_matches_hand_calc` | The Brier score equals a hand calculation on 3 toy predictions; a coin flip scores 0.25 |
+| `test_ties_count_half` | A tie probability counts as half a win |
+| `test_coverage_and_mae_match_hand_calc` | Interval coverage and MAE (sim and naive) equal hand calculations |
+| `test_calibration_buckets` | Predictions land in the right buckets with the right actual rates |
+| `test_logistic_baseline_is_monotonic` | The baseline prefers fewer runs needed and more wickets in hand |
+| `test_demo_match_excluded` | The demo match is in neither the fit set nor the test set |
+| `test_no_time_leak` | Latest fit match < earliest test match (2023 vs 2024) |
+| `test_fixture_matches_are_2024_and_unseen` (slow) | The committed sample is all 2024 and excludes the demo |
+| `test_beats_run_rate_projection_after_15_overs` (slow) | Sim score MAE after 15 overs < the run-rate projection's |
+| `test_full_run_score_mae_known_miss_is_pinned` | On the committed full 2024 summary: coverage 70–90% and Brier within 0.01 of logistic at every start point; MAE wins after 15 overs; the known miss after 10 overs can't get worse than +0.5 runs |
+| `test_brier_beats_coin_and_is_close_to_logistic` (slow) | Brier < 0.25 at every start point and within 0.02 of the logistic baseline on the 40-match sample (0.01 is the bar for the full run) |
+| `test_interval_coverage_is_calibrated` (slow) | 80% interval coverage between 70% and 90% |
 
 ### Manual
 
 | # | Do | Expect |
 |---|---|---|
-| 3.1 | Read `docs/backtest.md` | Table of sim vs both baselines at overs 0, 10 and 15 of the chase |
-| 3.2 | Look at the calibration chart | Points near the diagonal |
-| 3.3 | Open the 5 worst-predicted matches on espncricinfo | Collapses or freak innings: known limits, not bugs |
-| 3.4 | Check the debug log | Every tuning change is recorded with before/after numbers |
-| 3.5 | Say the result out loud in two sentences | You can explain what the model gets right and where it breaks |
+| 3.1 | `./tasks.sh backtest` (about 3–5 min; needs the corpus and the raw data) | Prints the report and rewrites `docs/backtest.md`, `docs/backtest_calibration.svg` and the test fixture |
+| 3.2 | Open `docs/backtest.md` | Sim vs both baselines at the start of the chase, after 10 overs and after 15 overs |
+| 3.3 | Open `docs/backtest_calibration.svg` in a browser | Dots near the dashed diagonal (predicted ≈ actual) |
+| 3.4 | Worst predictions (command below), then look 2 of them up on espncricinfo | Collapses or freak innings: known limits, not bugs |
+| 3.5 | Read the debug log | Every tuning change has before/after numbers |
+| 3.5b | `cd pipeline && .venv/Scripts/python.exe -m scripts.tune; cd ..` (about 5 min) | Reproduces the σ table: coverage climbs from about 68% at σ 0 to about 85% at σ 0.4; 0.3 is closest to 80% |
+| 3.6 | Say the result out loud in two sentences | You can explain what the model gets right and where it breaks |
+
+```bash
+# 3.4 the 5 most confidently wrong chase predictions (after 10 overs)
+cd pipeline && .venv/Scripts/python.exe -c "
+from scripts.backtest import run_backtest
+r = run_backtest(n=500)
+rows = sorted(r.at(11), key=lambda x: -abs((x.p_win + x.p_tie/2) - x.won))[:5]
+for x in rows: print(x.match_id, f'predicted {x.p_win:.0%}', 'won' if x.won else 'lost', 'actual', x.actual, f'range {x.p10:.0f}-{x.p90:.0f}')"; cd ..
+```
 
 ---
 

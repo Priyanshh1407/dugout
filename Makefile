@@ -3,7 +3,7 @@ ifeq ($(OS),Windows_NT)
 PY = pipeline/.venv/Scripts/python.exe
 endif
 
-.PHONY: setup test test-slow e2e data corpus types dev
+.PHONY: setup test test-slow e2e data corpus fit backtest types dev
 
 setup:
 	cd pipeline && python -m venv .venv && $(abspath $(PY)) -m pip install -r requirements.txt
@@ -24,6 +24,12 @@ data:
 
 corpus:
 	cd pipeline && $(abspath $(PY)) -m scripts.build_corpus
+
+fit:
+	cd pipeline && $(abspath $(PY)) -m scripts.fit
+
+backtest:
+	cd pipeline && $(abspath $(PY)) -m scripts.backtest
 
 types:
 	cd pipeline && $(abspath $(PY)) -m scripts.export_schema

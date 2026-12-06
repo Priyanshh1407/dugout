@@ -1,6 +1,6 @@
 # Windows equivalent of the Makefile (no `make` needed).
 #   .\tasks.ps1 test | test-slow | e2e | data | corpus | types | dev
-param([Parameter(Mandatory)][ValidateSet("test", "test-slow", "e2e", "data", "corpus", "types", "dev")][string]$Task)
+param([Parameter(Mandatory)][ValidateSet("test", "test-slow", "e2e", "data", "corpus", "fit", "backtest", "types", "dev")][string]$Task)
 
 # Not "Stop": PowerShell 5.1 turns any native stderr line (e.g. a Vite warning) into a
 # fatal error. Failures are detected from exit codes in Invoke-Step instead.
@@ -23,6 +23,8 @@ switch ($Task) {
     "e2e"       { Invoke-Step web { npm run e2e } }
     "data"      { Invoke-Step pipeline { & $py -m scripts.build_match --fixture } }
     "corpus"    { Invoke-Step pipeline { & $py -m scripts.build_corpus } }
+    "fit"       { Invoke-Step pipeline { & $py -m scripts.fit } }
+    "backtest"  { Invoke-Step pipeline { & $py -m scripts.backtest } }
     "types"     { Invoke-Step pipeline { & $py -m scripts.export_schema }; Invoke-Step web { npm run types:gen } }
     "dev"       { Invoke-Step web { npm run dev } }
 }
