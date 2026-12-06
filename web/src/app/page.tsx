@@ -34,7 +34,7 @@ export default function Home() {
           </p>
           <p>
             Every number comes from a ball-by-ball simulator fitted on 852 T20 matches and backtested on 634 chases
-            from 2024 it never saw. <Link href="/backtest">How it was tested →</Link>
+            from 2024 it never saw. <Link href="/how-it-works">How it works and how it was tested →</Link>
             {video && <> · <a href={video}>Watch the 90-second demo →</a></>}
           </p>
         </div>

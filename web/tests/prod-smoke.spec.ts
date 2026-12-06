@@ -21,3 +21,11 @@ test("deployed app: a typed what-if gets an answer (LLM or the rules fallback)",
   await page.getByRole("button", { name: "Test it" }).click();
   await expect(page.getByRole("heading", { name: /Shadab Khan bowls the 20th/i })).toBeVisible({ timeout: 15000 });
 });
+
+test("how it works: the 3-line explanation and the same numbers as the report", async ({ page }) => {
+  await page.goto("/how-it-works");
+  await expect(page.getByRole("heading", { name: "How it works", level: 1 })).toBeVisible();
+  await expect(page.getByRole("table").first()).toContainText("0.1664");
+  await expect(page.getByRole("table").first()).toContainText("0.1824");
+  await expect(page.getByRole("img", { name: /Calibration/ })).toBeVisible();
+});

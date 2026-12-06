@@ -525,3 +525,9 @@ body:has(.static)::after, body:has(.static) .lights::before, body:has(.static) .
 .report table { border-collapse: collapse; width: 100%; font-size: 0.85rem; }
 .report th { text-align: left; font-weight: 500; font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-dim); padding: 0.5rem 0.8rem 0.5rem 0; border-bottom: 1px solid var(--rule-strong); }
 .report td { padding: 0.5rem 0.8rem 0.5rem 0; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+
+.how { border-bottom: 1px solid var(--rule-strong); padding-bottom: 1.6rem; margin-bottom: 1rem; }
+.how ol { list-style: none; counter-reset: how; display: grid; gap: 0.9rem; margin-top: 0.6rem; }
+.how li { counter-increment: how; display: grid; grid-template-columns: 2.4rem 1fr; font-family: var(--serif); font-size: 1.25rem; line-height: 1.35; max-width: 64ch; }
+.how li::before { content: counter(how, decimal-leading-zero); font-family: var(--mono); font-size: 0.8rem; color: var(--live-small); padding-top: 0.35rem; }
+.how li b { font-weight: 400; font-style: italic; color: var(--live-small); }
