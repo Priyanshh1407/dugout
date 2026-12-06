@@ -13,18 +13,20 @@ type Replay = {
   speed: 1 | 4;
   isStatic: boolean;
   fork: ActiveFork | null;
+  secret: "bowler" | "batter" | null; // a Captain's Call is open: hide its answer
   init: (o: { index: number; total: number; overKeys: string[]; playing: boolean; isStatic: boolean }) => void;
   setIndex: (i: number) => void;
   step: () => void;
   setPlaying: (p: boolean) => void;
   setSpeed: (s: 1 | 4) => void;
   setFork: (f: ActiveFork | null) => void;
+  setSecret: (s: "bowler" | "batter" | null) => void;
 };
 
 export const BALL_MS = 1500;
 
 export const useReplay = create<Replay>((set, get) => ({
-  index: 0, total: 1, overKeys: [], playing: false, speed: 1, isStatic: false, fork: null,
+  index: 0, total: 1, overKeys: [], playing: false, speed: 1, isStatic: false, fork: null, secret: null,
   init: (o) => set({ ...o, fork: null }),
   setIndex: (i) => {
     const { total, overKeys, fork } = get();
@@ -40,4 +42,5 @@ export const useReplay = create<Replay>((set, get) => ({
   setPlaying: (playing) => set({ playing }),
   setSpeed: (speed) => set({ speed }),
   setFork: (fork) => set({ fork }),
+  setSecret: (secret) => set({ secret }),
 }));

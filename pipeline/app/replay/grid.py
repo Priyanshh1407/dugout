@@ -204,7 +204,7 @@ def build_grid(tl: MatchTimeline, n: int = 3000, seed: int = 11, progress=print)
                 continue
             if d + 1 >= len(innings.balls) or ball.wickets >= 10:
                 continue  # innings over: nobody walks in
-            st = state_at(tl, inn, delivery=d + 1)
+            st = state_at(tl, inn, delivery=d + 1, after_wicket=True)
             opts = batter_options(st)
             if len(opts) < 2:
                 continue

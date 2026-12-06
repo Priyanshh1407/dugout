@@ -56,6 +56,7 @@ button { cursor: pointer; background: none; border: 0; }
 .lights::after { right: -38vw; transform: rotate(18deg); animation-delay: -4s; }
 @keyframes hum { from { opacity: 0.82; } to { opacity: 1; } }
 
+.pylons { position: absolute; inset: 0 0 auto; height: 80px; z-index: 0; pointer-events: none; } /* scroll away with the masthead */
 .pylon {                                  /* the lamp heads themselves, a grid of hot dots */
   position: absolute; top: 18px; width: 86px; height: 34px;
   background-image: radial-gradient(circle, rgba(var(--lamp), 0.95) 1.4px, transparent 2.2px);
@@ -341,13 +342,141 @@ body::after {                             /* film grain, so the dark has texture
 @keyframes lampon { 40%, 60% { background: rgba(var(--lamp), 1); box-shadow: 0 0 12px rgba(var(--lamp), 0.9); } }
 
 .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem 3rem; padding-top: 2rem; padding-bottom: 3rem; color: var(--ink-dim); font-size: 0.78rem; }
-.foot p:first-child { max-width: 62ch; }
+.foot div { max-width: 66ch; display: grid; gap: 0.5rem; }
+.foot a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--live); text-underline-offset: 3px; }
 .foot-k { font-family: var(--serif); font-style: italic; font-size: 1.1rem; color: var(--ink); }
 
-/* ---------------------------------------------------------------- death overs (Phase 6 takes this further) */
+/* ---------------------------------------------------------------- death overs */
 
 .dugout[data-phase="death"] .overs-n { color: var(--death); text-shadow: 0 0 30px rgba(255, 46, 77, 0.45); }
 .dugout[data-phase="death"] .heartbeat { background: linear-gradient(90deg, transparent, var(--death), transparent); height: 2px; }
+.dugout[data-phase="death"] .now, .dugout[data-phase="death"] .label.live { --live: var(--death); }
+
+.heat {                                   /* red heat bleeding in from the edges of the screen */
+  position: fixed; inset: 0; z-index: 2; pointer-events: none;
+  box-shadow: inset 0 0 160px rgba(255, 46, 77, 0.28), inset 0 0 40px rgba(255, 46, 77, 0.18);
+  background:
+    linear-gradient(180deg, rgba(255, 46, 77, 0.12), transparent 18%),
+    linear-gradient(0deg, rgba(255, 46, 77, 0.1), transparent 14%);
+  animation: heat-in 500ms ease-out both, heat 2.4s ease-in-out 500ms infinite alternate;
+}
+@keyframes heat-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes heat { from { opacity: 0.75; } to { opacity: 1; } }
+
+.death { border-bottom-color: rgba(255, 46, 77, 0.35); }
+.death-h {
+  font-family: var(--display); font-weight: 800; font-size: clamp(3rem, 8vw, 6rem); line-height: 0.85;
+  color: var(--death); letter-spacing: 0.01em; text-shadow: 0 0 40px rgba(255, 46, 77, 0.4);
+}
+.death .panel-sub { color: var(--ink); }
+.death-rows { list-style: none; margin-top: 0.7rem; border-top: 1px solid var(--rule); }
+.death-rows button {
+  width: 100%; display: grid; grid-template-columns: minmax(0, 13rem) 4.5rem 1fr 4.5rem; align-items: center; gap: 0.8rem;
+  padding: 0.55rem 0; border-bottom: 1px solid var(--rule); text-align: left; font-size: 0.9rem;
+}
+.death-rows button:not(:disabled):hover .dn, .death-rows button[aria-pressed="true"] .dn { color: var(--live-small); }
+.death-rows button:disabled { cursor: default; }
+.death-rows .dn em { font-style: normal; font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--death); }
+.death-rows .dl { font-size: 0.75rem; color: var(--ink-dim); }
+.death-rows i { display: block; height: 8px; background: var(--ink-dim); transition: width 500ms; }
+.death-rows .now i { background: var(--death); box-shadow: 0 0 14px rgba(255, 46, 77, 0.5); }
+.death-rows b { text-align: right; font-size: 1.05rem; }
+.death-k { font-size: 0.78rem; color: var(--ink-dim); margin-top: 0.7rem; }
+
+/* the last over of the chase: the equation becomes the hero */
+.need-hero {
+  display: flex; align-items: baseline; gap: 0.25em; flex-wrap: wrap;
+  font-family: var(--display); font-weight: 800; text-transform: uppercase; line-height: 0.85;
+  font-size: clamp(3.2rem, 9vw, 7.5rem); color: var(--ink); margin: 0.5rem 0 0.8rem;
+}
+.need-hero b { color: var(--death); text-shadow: 0 0 50px rgba(255, 46, 77, 0.55); font-weight: 800; }
+.need-hero span { font-size: 0.42em; color: var(--ink-dim); letter-spacing: 0.04em; }
+.hero.last-over .score { font-size: clamp(4rem, 9vw, 8rem); }
+
+.summary {
+  margin-top: 1rem; padding: 0.7rem 0 0.7rem 1rem; border-left: 2px solid var(--live);
+  font-size: 0.95rem; max-width: 60ch;
+}
+
+/* wicket: a flash of red and a banner */
+.wkt-flash {
+  position: fixed; left: 50%; top: 22vh; z-index: 30; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 0.2rem; pointer-events: none;
+  font-family: var(--display); text-transform: uppercase; text-align: center;
+  animation: wkt 1.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.wkt-flash b { font-size: clamp(4rem, 14vw, 10rem); font-weight: 800; line-height: 0.8; color: var(--death); text-shadow: 0 0 60px rgba(255, 46, 77, 0.8); }
+.wkt-flash span { font-family: var(--mono); font-size: 0.85rem; letter-spacing: 0.3em; }
+.wkt-flash::before {
+  content: ""; position: fixed; inset: -100vh -100vw; z-index: -1; background: rgba(255, 46, 77, 0.22);
+  animation: wkt-bg 600ms ease-out both;
+}
+@keyframes wkt { 0% { opacity: 0; transform: translateX(-50%) scale(1.25); } 12% { opacity: 1; transform: translateX(-50%) scale(1); } 75% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes wkt-bg { from { opacity: 1; } to { opacity: 0; } }
+
+/* ---------------------------------------------------------------- captain's call */
+
+.vs { display: flex; align-items: baseline; gap: 0.6rem; padding: 0.8rem 0; border-bottom: 1px solid var(--rule); }
+.vs b { font-family: var(--display); font-weight: 800; font-size: 1.6rem; line-height: 1; }
+.vs i { color: var(--ink-faint); font-style: normal; }
+.vs .label { margin-right: 0.4rem; }
+.vs .txt { margin-left: auto; font-size: 0.7rem; }
+
+.your-call span:last-child { color: var(--live-small); letter-spacing: 0.14em; text-transform: uppercase; font-size: 0.75rem; }
+
+.call, .call-dock {
+  position: fixed; z-index: 40; left: 50%; bottom: 0; transform: translateX(-50%);
+  width: min(760px, 100vw); background: #101712;
+  border: 1px solid var(--rule-strong); border-bottom: 0; border-top: 2px solid var(--live);
+  box-shadow: 0 -30px 80px rgba(0, 0, 0, 0.7);
+  padding: 1.2rem clamp(1rem, 3vw, 1.8rem) calc(1.2rem + env(safe-area-inset-bottom));
+  animation: sheet 320ms cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+.call.hot { border-top-color: var(--death); }
+@keyframes sheet { from { transform: translate(-50%, 100%); } to { transform: translate(-50%, 0); } }
+
+.call-h { display: flex; justify-content: space-between; align-items: center; }
+.call-clock {                             /* a ring that burns down */
+  --p: 1; --ring: var(--live); position: relative; width: 52px; height: 52px; display: grid; place-items: center;
+  font-family: var(--display); font-weight: 800; font-size: 1.4rem;
+}
+.call-clock::before {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(var(--ring) calc(var(--p) * 360deg), var(--rule) 0);
+  -webkit-mask: radial-gradient(circle, transparent 0 21px, #000 22px);
+  mask: radial-gradient(circle, transparent 0 21px, #000 22px);
+}
+.call.hot .call-clock { --ring: var(--death); }
+.call-q { font-family: var(--display); font-weight: 800; font-size: clamp(2rem, 6vw, 3.4rem); line-height: 0.95; text-transform: uppercase; margin-top: 0.5rem; }
+.call-sub { font-family: var(--serif); font-style: italic; font-size: 1.1rem; color: var(--ink-dim); margin-top: 0.3rem; }
+.call-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.6rem; margin-top: 1rem; }
+.call-opts button {
+  min-height: 64px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0.2rem;
+  padding: 0.7rem 0.9rem; border: 1px solid var(--rule-strong); text-align: left;
+  transition: border-color 120ms, background 120ms, transform 120ms;
+}
+.call-opts button:hover { border-color: var(--live); background: rgba(255, 106, 26, 0.08); }
+.call-opts button:active { transform: scale(0.98); }
+.call-name { font-size: 1.05rem; font-weight: 600; }
+.call-meta { font-size: 0.74rem; color: var(--ink-dim); }
+
+.call-dock { display: block; font-size: 0.92rem; }
+p.call-dock .label { margin-right: 0.8rem; }
+.call-dock b { color: var(--live-small); }
+.call-x { position: absolute; right: 0.9rem; top: 0.6rem; font-size: 1.5rem; color: var(--ink-dim); line-height: 1; padding: 0.2rem 0.4rem; }
+.rv { display: grid; grid-template-columns: 1fr 1fr; margin-top: 0.7rem; border-top: 1px solid var(--rule); }
+.rv p { display: flex; flex-direction: column; gap: 0.15rem; padding: 0.8rem 0.8rem 0.8rem 0; }
+.rv p + p { border-left: 1px solid var(--rule); padding-left: 1rem; }
+.rv p b { font-family: var(--display); font-weight: 800; font-size: clamp(1.6rem, 4vw, 2.4rem); line-height: 1; text-transform: uppercase; color: var(--ink); }
+.rv p em { font-style: normal; font-size: 0.85rem; color: var(--ink-dim); }
+.rv p.win b { color: var(--live-small); }
+.rv-verdict { font-family: var(--serif); font-style: italic; font-size: 1.35rem; margin-top: 0.4rem; }
+.rv-k { font-size: 0.72rem; color: var(--ink-dim); margin-top: 0.2rem; }
+.friends { list-style: none; display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; margin-top: 0.8rem; padding-top: 0.6rem; border-top: 1px dashed var(--rule); font-size: 0.78rem; color: var(--ink-dim); }
+.friends li { display: flex; gap: 0.4rem; }
+.friends li.me { color: var(--ink); }
+.friends li b { color: inherit; }
+.friends .demo { margin-left: auto; font-size: 0.66rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-faint); }
 
 /* ---------------------------------------------------------------- phone */
 
@@ -358,6 +487,10 @@ body::after {                             /* film grain, so the dark has texture
   .ladder svg { max-height: 380px; }
 }
 @media (max-width: 560px) {
+  .death-rows button { grid-template-columns: minmax(0, 1fr) 3.6rem 4.2rem; }
+  .death-rows i { display: none; }
+  .call-opts { grid-template-columns: 1fr 1fr; }
+  .rv p b { font-size: 1.4rem; }
   body { font-size: 14px; }
   .mast { grid-template-columns: 1fr auto; padding-top: 3.6rem; gap: 0.4rem 1rem; }
   .mast-match { grid-column: 1 / -1; grid-row: 2; font-size: 0.68rem; gap: 0 0.8rem; }
@@ -376,3 +509,18 @@ body:has(.static)::after, body:has(.static) .lights::before, body:has(.static) .
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------------------------------------------------------------- /backtest report */
+
+.report { max-width: 980px; padding-top: 3rem; padding-bottom: 4rem; }
+.report h1 { font-family: var(--display); font-weight: 800; font-size: clamp(3rem, 8vw, 5.5rem); line-height: 0.9; text-transform: uppercase; margin: 1rem 0 1.2rem; }
+.report h2 { font-family: var(--display); font-weight: 700; font-size: 1.9rem; text-transform: uppercase; margin: 2.6rem 0 0.8rem; padding-top: 1rem; border-top: 1px solid var(--rule-strong); }
+.report p, .report li { max-width: 72ch; color: var(--ink); margin-top: 0.6rem; }
+.report ul { padding-left: 1.2rem; }
+.report strong { color: var(--live-small); font-weight: 600; }
+.report code { background: var(--ground-2); padding: 0 0.3em; }
+.report img { display: block; width: min(420px, 100%); height: auto; margin: 1rem 0; border: 1px solid var(--rule); }
+.tbl { overflow-x: auto; margin-top: 0.6rem; }
+.report table { border-collapse: collapse; width: 100%; font-size: 0.85rem; }
+.report th { text-align: left; font-weight: 500; font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-dim); padding: 0.5rem 0.8rem 0.5rem 0; border-bottom: 1px solid var(--rule-strong); }
+.report td { padding: 0.5rem 0.8rem 0.5rem 0; border-bottom: 1px solid var(--rule); white-space: nowrap; }

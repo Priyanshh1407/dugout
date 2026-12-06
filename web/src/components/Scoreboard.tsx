@@ -5,15 +5,22 @@ import { Term } from "./Term";
 const pct = (x: number) => `${Math.round(x * 100)}`;
 const teamClass = (t: string) => (t === "India" ? "ind" : "pak");
 
-export function Scoreboard({ m, s, momentKey }: { m: MatchData; s: Snapshot; momentKey: string }) {
+export function Scoreboard({ m, s, momentKey, secret, summary }:
+  { m: MatchData; s: Snapshot; momentKey: string; secret?: "bowler" | "batter" | null; summary?: string | null }) {
+  const lastOver = s.pos.innings === 2 && s.over === 20 && !s.ended && s.need != null;
   const bat = s.inn.batting_team;
   const ind = m.teams.indexOf("India"), pak = m.teams.indexOf("Pakistan");
   return (
-    <section className="hero" aria-label="Scoreboard">
+    <section className={`hero${lastOver ? " last-over" : ""}`} aria-label="Scoreboard">
       <div className="hero-main">
         <p className={`kicker ${teamClass(bat)}`}>
           {bat} <span className="kicker-sep">/</span> {s.pos.innings === 1 ? "1st innings" : `chasing ${s.target}`}
         </p>
+        {lastOver && (
+          <p className="need-hero" data-testid="need-hero">
+            <b>{s.need}</b><span> needed off </span><b>{s.ballsLeft}</b>
+          </p>
+        )}
         <div className="score-row">
           <p className="score" aria-label={`${bat} ${s.score} for ${s.wickets}`}>
             <span key={`r${s.score}`} className="flip">{s.score}</span>
@@ -25,6 +32,7 @@ export function Scoreboard({ m, s, momentKey }: { m: MatchData; s: Snapshot; mom
           </div>
         </div>
         <p className="moment" aria-live="polite">{momentLine(m, s)}</p>
+        {summary && <p className="summary" data-testid="innings-summary">{summary}</p>}
         <dl className="stats">
           <div><dt><Term term="run rate" momentKey={momentKey} /></dt><dd>{s.rr?.toFixed(2) ?? "–"}</dd></div>
           {s.pos.innings === 2 ? (
@@ -61,6 +69,8 @@ export function Scoreboard({ m, s, momentKey }: { m: MatchData; s: Snapshot; mom
               <span className="num">{b.runs}<small> ({b.balls})</small></span>
             </p>
           ))}
+          {secret === "batter" && <p className="your-call"><span>New batter</span><span>your call</span></p>}
+          {secret === "bowler" && <p className="bowling your-call"><span>Next over</span><span>your call</span></p>}
           {s.bowler && !s.ended && <p className="bowling"><span>{surname(m, s.bowler)} to bowl</span>
             {s.freeHitNext && <span className="fh"><Term term="free hit" momentKey={momentKey}>free hit</Term></span>}</p>}
         </div>

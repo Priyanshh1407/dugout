@@ -1,7 +1,9 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { indexFromAt, positions, snapshot } from "@/lib/match";
+import { indexFromAt, inningsSummary, maskSnapshot, positions, snapshot } from "@/lib/match";
 import { BALL_MS, useReplay } from "@/lib/store";
+import { CaptainsCall } from "./CaptainsCall";
+import { DeathOvers } from "./DeathOvers";
 import { Controls } from "./Controls";
 import { DataCtx, loadData, type Data } from "./data";
 import { Fork } from "./Fork";
@@ -13,7 +15,7 @@ export function Dugout() {
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
-  const { index, playing, speed, step, init, isStatic, fork } = useReplay();
+  const { index, playing, speed, step, init, isStatic, fork, secret } = useReplay();
 
   useEffect(() => {
     let live = true;
@@ -60,18 +62,29 @@ export function Dugout() {
     );
 
   const m = data.match;
-  const s = snapshot(m, all[index]);
+  const s = maskSnapshot(snapshot(m, all[index]), secret);
   const momentKey = `${s.pos.innings}.${Math.min(s.over, s.inn.balls.at(-1)!.over)}`;
+  const death = s.over >= 16 && !s.ended;
+  const wicket = s.lastBall?.dismissals.find((w) => w.counts)?.player_out ?? null;
   const overKey = `${s.pos.innings}.${s.inn.balls[s.pos.d]?.over ?? "end"}`;
 
   return (
     <DataCtx.Provider value={data}>
-      <div className={`dugout${isStatic ? " static" : ""}`} data-phase={s.over >= 16 && !s.ended ? "death" : "normal"}>
+      <div className={`dugout${isStatic ? " static" : ""}`} data-phase={death ? "death" : "normal"}>
         <div key={index} className="heartbeat" aria-hidden />
-        <Scoreboard m={m} s={s} momentKey={momentKey} />
+        {death && <div className="heat" aria-hidden />}
+        {wicket && (
+          <p key={`w${index}`} className="wkt-flash" data-testid="wicket-banner" role="status">
+            <b>WICKET</b><span>{m.display[wicket] ?? wicket}</span>
+          </p>
+        )}
+        <Scoreboard m={m} s={s} momentKey={momentKey} secret={secret}
+          summary={s.ended ? inningsSummary(m, s.pos.innings) : null} />
         <Controls m={m} all={all} />
+        <CaptainsCall m={m} all={all} data={data} />
         <div className="grid">
           <div className="col-main">
+            {death && <DeathOvers m={m} s={s} overKey={overKey} />}
             <Worm m={m} all={all} index={index} />
             <Fork m={m} s={s} overKey={overKey} />
           </div>

@@ -73,6 +73,8 @@ class MatchState:
     free_hit: bool
     target: int | None      # set when innings == 2
     plans: dict[int, InningsPlan] = field(default_factory=dict)
+    vacancy: str | None = None  # "striker"/"non_striker" just after a wicket: filled from the
+                                # batting order when the simulation starts (after any promotion)
 
     @property
     def over(self) -> int:
@@ -113,8 +115,14 @@ def innings_plan(tl: MatchTimeline, number: int) -> InningsPlan:
                        complete_plan(real, xi_bowl), len(real), list(xi_bowl))
 
 
-def state_at(tl: MatchTimeline, innings: int, over: int = 1, delivery: int | None = None) -> MatchState:
-    """State just before the first delivery of `over` (1-based), or before `delivery`."""
+def state_at(tl: MatchTimeline, innings: int, over: int = 1, delivery: int | None = None,
+             after_wicket: bool = False) -> MatchState:
+    """State just before the first delivery of `over` (1-based), or before `delivery`.
+
+    after_wicket: the state at the moment a wicket has just fallen, before the new batter is
+    chosen. The new batter's slot is left vacant (see apply_actions), so "who walks in?" is still
+    an open question. Without it, the crease is read from the next ball, which already shows
+    who walked in."""
     inn = tl.innings_no(innings)
     balls = inn.balls
     if delivery is None:  # list position of the over's first delivery
@@ -126,6 +134,14 @@ def state_at(tl: MatchTimeline, innings: int, over: int = 1, delivery: int | Non
     else:  # innings already over: use the last pair
         striker, non_striker = balls[-1].batter, balls[-1].non_striker
     seen = {n for b in balls[:delivery] for n in (b.batter, b.non_striker)} | {striker, non_striker}
+    vacancy = None
+    prev_ball = balls[delivery - 1] if delivery > 0 else None
+    if after_wicket and prev_ball and prev_ball.dismissals and delivery < len(balls):
+        before = {n for b in balls[:delivery] for n in (b.batter, b.non_striker)}
+        newcomer = next((n for n in (striker, non_striker) if n not in before), None)
+        if newcomer:
+            seen.discard(newcomer)
+            vacancy = "striker" if newcomer == striker else "non_striker"
     order = plans[innings].order
     next_in = max(order.index(n) for n in seen) + 1
 
@@ -144,6 +160,7 @@ def state_at(tl: MatchTimeline, innings: int, over: int = 1, delivery: int | Non
         free_hit=prev.next_free_hit if prev else False,
         target=inn.target if innings == 2 else None,
         plans=plans,
+        vacancy=vacancy,
     )
 
 
@@ -193,4 +210,8 @@ def apply_actions(state: MatchState, actions: list[Action]) -> MatchState:
             if i < start:
                 raise Refused(f"{a.batter} has already batted.")
             p.order.insert(start, p.order.pop(i))
+    if s.vacancy:  # a wicket just fell: the next batter in the (possibly changed) order walks in
+        setattr(s, s.vacancy, s.plans[s.innings].order[s.next_in])
+        s.next_in += 1
+        s.vacancy = None
     return s

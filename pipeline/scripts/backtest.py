@@ -299,6 +299,9 @@ def write_report(res: BacktestResult, seconds: float) -> str:
     md = "\n".join(lines)
     (DOCS / "backtest.md").write_text(md, encoding="utf-8", newline="\n")
     _calibration_svg(cal, DOCS / "backtest_calibration.svg")
+    # the site serves the same report at /backtest (Vercel builds from web/, so it needs its own copy)
+    (ROOT / "web" / "src" / "content" / "backtest.md").write_text(md, encoding="utf-8", newline="\n")
+    _calibration_svg(cal, ROOT / "web" / "public" / "backtest_calibration.svg")
     (PROCESSED / "backtest_summary.json").write_text(json.dumps(
         {"rows": rows, "calibration": cal, "n_matches": res.n_matches}, indent=1), encoding="utf-8", newline="\n")
     return md

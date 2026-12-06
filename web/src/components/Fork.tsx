@@ -31,7 +31,7 @@ function suggestions(m: MatchData, s: Snapshot, byStart: Record<string, string[]
 
 export function Fork({ m, s, overKey }: { m: MatchData; s: Snapshot; overKey: string }) {
   const { forks, narration } = useData();
-  const { fork, setFork } = useReplay();
+  const { fork, setFork, secret } = useReplay();
   const [text, setText] = useState("");
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   if (!forks || !narration) return null;
@@ -79,7 +79,9 @@ export function Fork({ m, s, overKey }: { m: MatchData; s: Snapshot; overKey: st
         <span className="panel-sub">What if the captain had called it differently?</span>
       </header>
 
-      {chips.length > 0 ? (
+      {secret ? (
+        <p className="fork-hint">Suggestions return after your Captain&apos;s Call (they&apos;d give the answer away).</p>
+      ) : chips.length > 0 ? (
         <div className="fork-chips" role="group" aria-label="Suggested what-ifs">
           {chips.map((f) => (
             <button key={f.id} type="button" onClick={() => pick(f)} aria-pressed={fork?.fork.id === f.id}>

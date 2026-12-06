@@ -7,8 +7,16 @@ import type { ForkIndex } from "@/lib/whatif";
 
 export type Narration = Record<string, { headline: string; text: string; source: string }>;
 export type Explain = { glossary: Record<string, string>; moments: Record<string, Record<string, { text: string }>> };
+export type CallOption = { name: string; display: string; overs_left?: number; overs?: string; runs?: number;
+  wickets?: number; economy?: number | null; slot?: number };
+export type Decision = { id: string; kind: "bowler" | "batter"; innings: 1 | 2; over: number; delivery: number;
+  team: string; question: string; options: CallOption[] };
+export type DeathRow = { bowler: string; display: string; overs_left: number; win: number; fork: string };
+export type Death = Record<string, { team: string; rows: DeathRow[] }>;
 export type Data = {
   match: MatchData;
+  decisions: Decision[];
+  death: Death;
   forks: ForkIndex & { by_start: Record<string, string[]> };
   narration: Narration;
   explain: Explain | null;
@@ -27,9 +35,12 @@ export async function loadData(): Promise<Data> {
     if (!r.ok) throw new Error(`${name}: ${r.status}`);
     return r.json() as Promise<T>;
   };
-  const [match, forks, narration, explain] = await Promise.all([
+  // reveals.json (the captains' actual choices) is NOT loaded here: it's fetched only after
+  // the ball a decision was made for (see CaptainsCall).
+  const [match, forks, narration, explain, decisions, death] = await Promise.all([
     get<MatchData>("match.json"), get<Data["forks"]>("forks.json"),
     get<Narration>("narration.json"), get<Explain>("explain.json"),
+    get<Decision[]>("decisions.json"), get<Death>("death.json"),
   ]);
-  return { match, forks, narration, explain };
+  return { match, forks, narration, explain, decisions, death };
 }

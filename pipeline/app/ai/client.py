@@ -25,8 +25,8 @@ TIMEOUT = 8.0
 
 
 def _env(name: str) -> str | None:
-    if os.environ.get(name):
-        return os.environ[name]
+    if name in os.environ:  # set in the shell, even to "" (GEMINI_API_KEY= turns Gemini off)
+        return os.environ[name] or None
     env = ROOT / ".env"
     if env.exists():
         for line in env.read_text(encoding="utf-8").splitlines():

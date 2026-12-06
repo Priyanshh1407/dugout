@@ -1,0 +1,26 @@
+name: Prod smoke
+
+# Every 6 hours until results are out: open the deployed site and play the demo story.
+# Set the URL once: GitHub → Settings → Secrets and variables → Actions → Variables → PROD_URL
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    if: vars.PROD_URL != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install
+        run: cd web && npm ci && npx playwright install --with-deps chromium
+      - name: Smoke test the deployed site
+        run: cd web && npx playwright test prod-smoke
+        env:
+          BASE_URL: ${{ vars.PROD_URL }}

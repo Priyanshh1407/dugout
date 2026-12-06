@@ -102,3 +102,9 @@ def test_brier_beats_coin_and_is_close_to_logistic(fixture_result):
 @pytest.mark.slow
 def test_interval_coverage_is_calibrated(fixture_result):
     assert 0.70 <= fixture_result.coverage_80 <= 0.90
+
+
+def test_site_copy_of_the_report_matches_docs():
+    root = Path(__file__).resolve().parents[2]
+    assert (root / "web/src/content/backtest.md").read_bytes() == (root / "docs/backtest.md").read_bytes()
+    assert (root / "web/public/backtest_calibration.svg").read_bytes() == (root / "docs/backtest_calibration.svg").read_bytes()

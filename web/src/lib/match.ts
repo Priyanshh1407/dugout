@@ -142,3 +142,32 @@ export function momentLine(m: MatchData, s: Snapshot): string {
   if (s.pos.innings === 2) return `${s.need} needed off ${s.ballsLeft}. ${pair} at the crease.`;
   return `${team} ${s.score}/${s.wickets}. ${pair} at the crease.`;
 }
+
+/** While a Captain's Call is open, hide what would give the answer away: the bowler of the
+ *  next over, or the batter who has just walked in (0 off 0 after a wicket). */
+export function maskSnapshot(s: Snapshot, secret: "bowler" | "batter" | null): Snapshot {
+  if (!secret) return s;
+  if (secret === "bowler") return { ...s, bowler: null };
+  const prev = s.lastBall ? [s.lastBall.batter, s.lastBall.non_striker] : [];
+  return { ...s, batters: s.batters.filter((b) => prev.includes(b.name) || b.balls > 0 || b.runs > 0) };
+}
+
+/** One line when an innings ends: what happened, from the data. */
+export function inningsSummary(m: MatchData, n: 1 | 2): string {
+  const inn = inningsOf(m, n);
+  const legal = new Map<string, number>(), wkts = new Map<string, number>();
+  for (const b of inn.balls) {
+    if (b.is_legal) legal.set(b.bowler, (legal.get(b.bowler) ?? 0) + 1);
+    if (b.dismissals.some((w) => w.counts && w.kind !== "run out")) wkts.set(b.bowler, (wkts.get(b.bowler) ?? 0) + 1);
+  }
+  if (n === 1) {
+    const best = [...wkts.entries()].sort((a, b) => b[1] - a[1]).filter(([, w]) => w >= 3);
+    const who = best.map(([b, w]) => `${show(m, b)} ${w}`).join(", ");
+    return `${inn.batting_team} finished on ${inn.final_score}/${inn.final_wickets}${who ? ` (${who} wickets)` : ""}. ${inn.bowling_team} need ${inn.final_score + 1}.`;
+  }
+  const last = inn.bowling_plan.find((p) => p.over === 20)?.bowler;
+  const out = [...legal.entries()].filter(([b, l]) => l >= 24 && b !== last).map(([b]) => show(m, b));
+  const list = out.length > 1 ? `${out.slice(0, -1).join(", ")} and ${out.at(-1)}` : out.join("");
+  const lastLine = last && out.length ? ` ${inn.bowling_team} were left with ${show(m, last)} for the 20th: ${list} had bowled out.` : "";
+  return `${m.timeline.match.winner} won off the last ball.${lastLine}`;
+}

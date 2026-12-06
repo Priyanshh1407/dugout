@@ -1,6 +1,6 @@
-import { expect, test } from "vitest";
+import { describe, expect, it, test } from "vitest";
 import matchJson from "../../public/data/match.json";
-import { chipFor, indexFromAt, momentLine, positions, snapshot, type MatchData } from "./match";
+import { chipFor, indexFromAt, inningsSummary, maskSnapshot, momentLine, positions, snapshot, type MatchData } from "./match";
 
 const m = matchJson as unknown as MatchData;
 const all = positions(m);
@@ -51,4 +51,24 @@ test("ball chips", () => {
 test("bad ?at falls back to the start", () => {
   expect(indexFromAt(m, "nonsense")).toBe(0);
   expect(indexFromAt(m, null)).toBe(0);
+});
+
+describe("Phase 6 helpers", () => {
+  it("hides the next bowler while a bowler call is open", () => {
+    const s = snapshot(m, all[indexFromAt(m, "2.19.0")]);
+    expect(s.bowler).toBe("Mohammad Nawaz");
+    expect(maskSnapshot(s, "bowler").bowler).toBeNull();
+    expect(maskSnapshot(s, null)).toBe(s);
+  });
+  it("hides the batter who just walked in while a batter call is open", () => {
+    const i = all.findIndex((p) => p.innings === 2 && p.d === 117); // Hardik out, Karthik walks in
+    const s = snapshot(m, all[i]);
+    expect(s.batters.map((b) => b.name)).toContain("KD Karthik");
+    expect(maskSnapshot(s, "batter").batters.map((b) => b.name)).toEqual(["V Kohli"]);
+  });
+  it("summarises both innings from the data", () => {
+    expect(inningsSummary(m, 1)).toBe("Pakistan finished on 159/8 (Arshdeep Singh 3, Hardik Pandya 3 wickets). India need 160.");
+    expect(inningsSummary(m, 2)).toBe(
+      "India won off the last ball. Pakistan were left with Mohammad Nawaz for the 20th: Shaheen Shah Afridi, Naseem Shah, Haris Rauf and Shadab Khan had bowled out.");
+  });
 });
