@@ -35,8 +35,8 @@ EXPLAIN_SYSTEM = (
 
 
 def _rewrite(system: str, template: str, facts: dict) -> tuple[str, str]:
-    if not client.available():
-        return template, "template"
+    # No availability check here: complete() answers from the committed cache even without a key,
+    # so a fresh clone with no keys rebuilds exactly the committed text.
     prompt = f"FACTS: {json.dumps(facts, sort_keys=True)}\nPLAIN VERSION: {template}"
     for attempt in range(2):
         text = client.complete(system, prompt + ("" if attempt == 0 else "\n(Use only numbers from FACTS.)"))
@@ -155,8 +155,7 @@ def explain_template(term: str, f: dict, team: str, bowler: str | None) -> str:
 
 def explain_moment(term: str, facts: dict, team: str, bowler: str | None) -> dict:
     template = explain_template(term, facts, team, bowler)
-    text, source = _rewrite(EXPLAIN_SYSTEM, f"TERM: {term}. DEFINITION: {GLOSSARY[term]} {template}", facts) \
-        if client.available() else (template, "template")
+    text, source = _rewrite(EXPLAIN_SYSTEM, f"TERM: {term}. DEFINITION: {GLOSSARY[term]} {template}", facts)
     if source == "template":
         text = template
     return {"text": text, "facts": facts, "source": source}

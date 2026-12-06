@@ -49,7 +49,8 @@ def test_guard_catches_decimals_and_scores():
 # ----------------------------------------------------------------------------- the LLM fallback path
 
 def test_no_key_means_template(monkeypatch):
-    monkeypatch.setattr(client, "available", lambda: False)
+    monkeypatch.setattr(client, "_env", lambda name: None)  # no key...
+    monkeypatch.setattr(client, "CACHE", Path("does-not-exist"))  # ...and nothing cached
     text, source = texts._rewrite("sys", "Plain 16 off 6.", {"a": 16, "b": 6})
     assert (text, source) == ("Plain 16 off 6.", "template")
 
@@ -66,6 +67,24 @@ def test_llm_text_that_passes_the_guard_is_used(monkeypatch):
     monkeypatch.setattr(client, "available", lambda: True)
     monkeypatch.setattr(client, "complete", lambda s, p: "It's 38% for India now, and it's slipping.")
     assert texts._rewrite("sys", "India win 38%.", {"win": 38}) == ("It's 38% for India now, and it's slipping.", "llm")
+
+
+def test_rate_limit_waits_then_falls_back_to_groq(tmp_path, monkeypatch):
+    import httpx
+    monkeypatch.setattr(client, "CACHE", tmp_path)
+    monkeypatch.setattr(client, "_env", lambda name: "k" if name.endswith("_KEY") else None)
+    waits = []
+    monkeypatch.setattr(client.time, "sleep", waits.append)
+
+    def limited(*a):
+        req = httpx.Request("POST", "https://x")
+        raise httpx.HTTPStatusError("429", request=req, response=httpx.Response(429, headers={"retry-after": "7"}, request=req))
+
+    monkeypatch.setattr(client, "_gemini", limited)
+    monkeypatch.setattr(client, "_groq", lambda *a: "from groq")
+    assert client.complete("s", "p") == "from groq"
+    assert waits == [7.0, 7.0]  # waited the server's Retry-After before each retry
+    assert json.loads(next(tmp_path.iterdir()).read_text())["provider"] == "groq"
 
 
 def test_cache_hit_needs_no_key(tmp_path, monkeypatch):

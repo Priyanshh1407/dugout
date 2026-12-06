@@ -1,6 +1,7 @@
 """One thin wrapper around the LLM: Gemini first, Groq as the fallback.
 
-- 8 s timeout and one retry per provider.
+- 8 s timeout and one retry per provider; after a rate limit (429) or overload (503)
+  it waits (the server's Retry-After, at most 30 s) before retrying.
 - A disk cache keyed by a hash of the prompt, so re-running precompute costs nothing and
   gives the same text (and the committed text never changes by accident).
 - Optional by design: with no key (GEMINI_API_KEY / GROQ_API_KEY in the environment or
@@ -13,6 +14,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import time
 from pathlib import Path
 
 import httpx
@@ -34,11 +36,11 @@ def _env(name: str) -> str | None:
 
 
 def gemini_model() -> str:
-    return _env("GEMINI_MODEL") or "gemini-2.5-flash"
+    return _env("GEMINI_MODEL") or "gemini-3.5-flash-lite"
 
 
 def groq_model() -> str:
-    return _env("GROQ_MODEL") or "llama-3.3-70b-versatile"
+    return _env("GROQ_MODEL") or "openai/gpt-oss-120b"
 
 
 def available() -> bool:
@@ -62,11 +64,20 @@ def _groq(system: str, prompt: str, max_tokens: int) -> str:
     r = httpx.post(
         "https://api.groq.com/openai/v1/chat/completions",
         headers={"Authorization": f"Bearer {_env('GROQ_API_KEY')}"},
-        json={"model": groq_model(), "max_tokens": max_tokens, "temperature": 0.4,
+        json={"model": groq_model(), "max_tokens": max_tokens + 600, "temperature": 0.4,
+              "reasoning_effort": "low",  # gpt-oss reasoning counts against max_tokens
               "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}]},
         timeout=TIMEOUT)
     r.raise_for_status()
     return r.json()["choices"][0]["message"]["content"].strip()
+
+
+def _retry_after(resp: httpx.Response) -> float:
+    """Seconds to wait after a 429/503: the server's Retry-After if it gives one, capped at 30."""
+    try:
+        return min(float(resp.headers.get("retry-after", "")), 30.0)
+    except ValueError:
+        return 10.0
 
 
 def complete(system: str, prompt: str, max_tokens: int = 400) -> str | None:
@@ -81,6 +92,12 @@ def complete(system: str, prompt: str, max_tokens: int = 400) -> str | None:
         for _attempt in range(2):  # one retry
             try:
                 text = call(system, prompt, max_tokens)
+            except httpx.HTTPStatusError as e:
+                code = e.response.status_code
+                print(f"  {name} failed (HTTP {code})")
+                if code in (429, 503):  # rate limit / overloaded: wait it out, then retry once
+                    time.sleep(_retry_after(e.response))
+                continue
             except (httpx.HTTPError, KeyError, IndexError) as e:
                 print(f"  {name} failed ({type(e).__name__}: {str(e)[:80]})")
                 continue

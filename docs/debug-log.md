@@ -15,6 +15,15 @@ Test added so it can't come back: <test name>
 
 ---
 
+### 2026-12-06 — Keys added, but the LLM still did nothing
+Phase: 4
+What I saw: precompute said "234 narrations (0 from the LLM)"; the LLM eval was skipped, then (once the keys loaded) scored 6/30 with most answers empty.
+First guess: the API keys were wrong.
+What it actually was: three separate things. (1) The `.env` was in a different folder from the clone being run, and Next/Vitest only read `web/.env*`, never the repo-root `.env` the Python side uses. (2) Both default models had been retired: Gemini answered 404 "gemini-2.5-flash is no longer available to new users", Groq answered 404 for `llama-3.3-70b-versatile`. A bad key gives 401, so the keys were fine. (3) Once fixed, Groq's `openai/gpt-oss-120b` sometimes returned 400: it reasons before answering, the reasoning counts against `max_tokens: 300`, so long reasoning cut the JSON off.
+How I found it: one tiny curl per provider printing only the HTTP status and error message (never the key), then the providers' model lists; for the 400, the same prompt replayed with and without `reasoning_effort: "low"`.
+Fix: Next and Vitest load the repo-root `.env`; defaults are now `gemini-3.5-flash-lite` and `openai/gpt-oss-120b` (both overridable with GEMINI_MODEL / GROQ_MODEL); Groq calls use `reasoning_effort: "low"` with token headroom; the Python client waits out 429/503 (Retry-After, max 30 s) before its retry. The eval now paces calls for free-tier limits and counts a failed call as wrong (it used to count as a correct "clarify"). Result: Gemini 30/30, Groq alone 30/30.
+Test added so it can't come back: `test_rate_limit_waits_then_falls_back_to_groq`; the opt-in eval (`RUN_LLM_EVAL=1`) with strict scoring. Lesson: free model names expire; never hard-code one without an env override and a non-LLM fallback.
+
 ### 2026-12-06 — Rules parser turned "agar" into Axar Patel
 Phase: 4
 What I saw: golden set 29/30. "agar Nawaz ki jagah Rauf last over daalta toh?" came back as "Axar Patel plays for India, who are batting, so they can't bowl".

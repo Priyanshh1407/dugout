@@ -1,0 +1,1 @@
+{"provider": "groq", "text": "The 80% range is the interval between the 10th and 90th percentile of simulated totals, which given the current score of 22, target 160, need 138, and run rate 4.4, encloses the projected total."}
