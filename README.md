@@ -4,7 +4,7 @@ Replay a real T20 match ball by ball, make the captain's call before the captain
 
 **Demo match:** India vs Pakistan, ICC Men's T20 World Cup 2022, MCG. Data from [Cricsheet](https://cricsheet.org). Odds are simulations, not predictions.
 
-**Live:** _add your Vercel URL here_ · **How it was tested:** `/backtest` on the site, or [docs/backtest.md](docs/backtest.md)
+**Live:** https://dugout-azure.vercel.app · **How it was tested:** `/backtest` on the site, or [docs/backtest.md](docs/backtest.md)
 
 ## What it does
 
