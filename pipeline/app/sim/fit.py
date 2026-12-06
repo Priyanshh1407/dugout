@@ -102,7 +102,7 @@ class Params:
     form_sigma: float = 0.0  # per-simulated-innings "form" spread (tuned on 2023 validation)
 
     def save(self, path: Path) -> None:
-        path.write_text(json.dumps(self.__dict__, indent=0, sort_keys=True), encoding="utf-8")
+        path.write_text(json.dumps(self.__dict__, indent=0, sort_keys=True), encoding="utf-8", newline="\n")
 
     @classmethod
     def load(cls, path: Path) -> "Params":

@@ -13,7 +13,7 @@ OUT = ROOT / "web" / "src" / "types" / "match.schema.json"
 
 def main() -> None:
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(MatchTimeline.model_json_schema(), indent=1), encoding="utf-8")
+    OUT.write_text(json.dumps(MatchTimeline.model_json_schema(), indent=1), encoding="utf-8", newline="\n")
     print(f"wrote {OUT}")
 
 

@@ -1,0 +1,91 @@
+"""One thin wrapper around the LLM: Gemini first, Groq as the fallback.
+
+- 8 s timeout and one retry per provider.
+- A disk cache keyed by a hash of the prompt, so re-running precompute costs nothing and
+  gives the same text (and the committed text never changes by accident).
+- Optional by design: with no key (GEMINI_API_KEY / GROQ_API_KEY in the environment or
+  in the repo's .env) `complete()` returns None and every caller uses its template.
+  The demo never depends on a live call.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+from pathlib import Path
+
+import httpx
+
+ROOT = Path(__file__).resolve().parents[3]
+CACHE = ROOT / "data" / "processed" / "ai_cache"
+TIMEOUT = 8.0
+
+
+def _env(name: str) -> str | None:
+    if os.environ.get(name):
+        return os.environ[name]
+    env = ROOT / ".env"
+    if env.exists():
+        for line in env.read_text(encoding="utf-8").splitlines():
+            if line.startswith(f"{name}=") and line.split("=", 1)[1].strip():
+                return line.split("=", 1)[1].strip()
+    return None
+
+
+def gemini_model() -> str:
+    return _env("GEMINI_MODEL") or "gemini-2.5-flash"
+
+
+def groq_model() -> str:
+    return _env("GROQ_MODEL") or "llama-3.3-70b-versatile"
+
+
+def available() -> bool:
+    return bool(_env("GEMINI_API_KEY") or _env("GROQ_API_KEY"))
+
+
+def _gemini(system: str, prompt: str, max_tokens: int) -> str:
+    r = httpx.post(
+        f"https://generativelanguage.googleapis.com/v1beta/models/{gemini_model()}:generateContent",
+        headers={"x-goog-api-key": _env("GEMINI_API_KEY")},
+        json={"systemInstruction": {"parts": [{"text": system}]},
+              "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+              "generationConfig": {"maxOutputTokens": max_tokens, "temperature": 0.4}},
+        timeout=TIMEOUT)
+    r.raise_for_status()
+    parts = r.json()["candidates"][0]["content"]["parts"]
+    return "".join(p.get("text", "") for p in parts).strip()
+
+
+def _groq(system: str, prompt: str, max_tokens: int) -> str:
+    r = httpx.post(
+        "https://api.groq.com/openai/v1/chat/completions",
+        headers={"Authorization": f"Bearer {_env('GROQ_API_KEY')}"},
+        json={"model": groq_model(), "max_tokens": max_tokens, "temperature": 0.4,
+              "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}]},
+        timeout=TIMEOUT)
+    r.raise_for_status()
+    return r.json()["choices"][0]["message"]["content"].strip()
+
+
+def complete(system: str, prompt: str, max_tokens: int = 400) -> str | None:
+    """The model's text (from cache if seen before), or None if no key / every provider failed."""
+    h = hashlib.sha256(json.dumps([system, prompt]).encode()).hexdigest()[:24]
+    path = CACHE / f"{h}.json"
+    if path.exists():
+        return json.loads(path.read_text(encoding="utf-8"))["text"]
+    providers = [(n, f) for n, f, k in (("gemini", _gemini, "GEMINI_API_KEY"), ("groq", _groq, "GROQ_API_KEY"))
+                 if _env(k)]
+    for name, call in providers:
+        for _attempt in range(2):  # one retry
+            try:
+                text = call(system, prompt, max_tokens)
+            except (httpx.HTTPError, KeyError, IndexError) as e:
+                print(f"  {name} failed ({type(e).__name__}: {str(e)[:80]})")
+                continue
+            if text:
+                CACHE.mkdir(parents=True, exist_ok=True)
+                path.write_text(json.dumps({"provider": name, "text": text}), encoding="utf-8", newline="\n")
+                return text
+    return None

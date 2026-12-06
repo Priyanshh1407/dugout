@@ -106,7 +106,7 @@ def fit_logistic() -> np.ndarray:
         return np.mean(np.logaddexp(0, z) - y * z) + 1e-4 * b @ b
 
     b = minimize(nll, np.zeros(X.shape[1]), method="BFGS").x
-    BASELINE_PATH.write_text(json.dumps({"coef": b.tolist(), "fit_states": len(y)}), encoding="utf-8")
+    BASELINE_PATH.write_text(json.dumps({"coef": b.tolist(), "fit_states": len(y)}), encoding="utf-8", newline="\n")
     return b
 
 
@@ -250,7 +250,7 @@ def _calibration_svg(cal: list[dict], path: Path) -> None:
            f'<text x="14" y="{H / 2}" font-size="12" text-anchor="middle" transform="rotate(-90 14 {H / 2})">actual win rate</text></g>'
            f'<line x1="{sx(0)}" y1="{sy(0)}" x2="{sx(1)}" y2="{sy(1)}" stroke="#9aa59d" stroke-dasharray="4 4"/>'
            f'<rect x="{P}" y="{P}" width="{W - 2 * P}" height="{H - 2 * P}" fill="none" stroke="#9aa59d"/>{pts}</svg>')
-    path.write_text(svg, encoding="utf-8")
+    path.write_text(svg, encoding="utf-8", newline="\n")
 
 
 def write_report(res: BacktestResult, seconds: float) -> str:
@@ -261,7 +261,7 @@ def write_report(res: BacktestResult, seconds: float) -> str:
         "",
         f"Fit on 2022-2023 (`scripts/fit.py`), tested on **{res.n_matches} chases from 2024** the model "
         "never saw (men's T20Is + IPL; DLS, ties, no-results and reduced-overs matches excluded; the demo "
-        f"match excluded from both). n = 1,000 simulations per start point, seed 0. Runtime {seconds / 60:.1f} min.",
+        "match excluded from both). n = 1,000 simulations per start point, seed 0.",
         "",
         "## Win probability (chasing side)",
         "",
@@ -297,10 +297,10 @@ def write_report(res: BacktestResult, seconds: float) -> str:
               "Ties count as half a win for the predicted probability. The 80% interval is the sim's "
               "10th to 90th percentile of the final chase total, inclusive.", ""]
     md = "\n".join(lines)
-    (DOCS / "backtest.md").write_text(md, encoding="utf-8")
+    (DOCS / "backtest.md").write_text(md, encoding="utf-8", newline="\n")
     _calibration_svg(cal, DOCS / "backtest_calibration.svg")
     (PROCESSED / "backtest_summary.json").write_text(json.dumps(
-        {"rows": rows, "calibration": cal, "n_matches": res.n_matches}, indent=1), encoding="utf-8")
+        {"rows": rows, "calibration": cal, "n_matches": res.n_matches}, indent=1), encoding="utf-8", newline="\n")
     return md
 
 
@@ -311,7 +311,10 @@ def write_fixture(count: int = 40, seed: int = 0) -> Path:
     pick = [test[i] for i in sorted(rng.choice(len(test), size=min(count, len(test)), replace=False))]
     data = [load_timeline(r["match_id"], r["competition"]).model_dump(mode="json") for r in pick]
     out = ROOT / "pipeline" / "tests" / "fixtures" / "backtest_matches.json.gz"
-    out.write_bytes(gzip.compress(json.dumps(data, separators=(",", ":")).encode(), mtime=0))
+    raw = json.dumps(data, separators=(",", ":")).encode()
+    # gzip bytes differ between zlib versions; only rewrite if the content changed
+    if not (out.exists() and gzip.decompress(out.read_bytes()) == raw):
+        out.write_bytes(gzip.compress(raw, mtime=0))
     return out
 
 
@@ -320,6 +323,7 @@ def main() -> None:
     res = run_backtest(progress=True)
     md = write_report(res, time.perf_counter() - t)
     print(md)
+    print(f"runtime {(time.perf_counter() - t) / 60:.1f} min")
     print(f"fixture: {write_fixture()}")
 
 

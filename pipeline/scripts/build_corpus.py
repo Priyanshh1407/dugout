@@ -75,7 +75,7 @@ def main() -> None:
     pd.DataFrame(rows).to_csv(out / "deliveries.csv.gz", index=False)
     idx = pd.DataFrame(matches)
     idx.to_csv(out / "matches.csv", index=False)
-    (out / "skipped.json").write_text(json.dumps(dict(skipped), indent=1), encoding="utf-8")
+    (out / "skipped.json").write_text(json.dumps(dict(skipped), indent=1), encoding="utf-8", newline="\n")
 
     print(f"kept {len(idx)} matches ({(idx.competition == 'ipl').sum()} IPL, "
           f"{(idx.competition == 't20i').sum()} T20I), {len(rows)} deliveries")

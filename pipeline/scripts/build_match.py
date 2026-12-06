@@ -48,7 +48,7 @@ def main() -> None:
 
     PROCESSED.mkdir(parents=True, exist_ok=True)
     out = PROCESSED / args.out
-    out.write_text(tl.model_dump_json(exclude_defaults=False), encoding="utf-8")
+    out.write_text(tl.model_dump_json(exclude_defaults=False), encoding="utf-8", newline="\n")
     print(f"wrote {out} ({out.stat().st_size // 1024} KB)")
     for inn in tl.innings:
         print(f"  innings {inn.number}: {inn.batting_team} {inn.final_score}/{inn.final_wickets}"
@@ -58,7 +58,7 @@ def main() -> None:
     if args.fixture:
         FIXTURES.mkdir(parents=True, exist_ok=True)
         fx = FIXTURES / "mini_match.json"
-        fx.write_text(trim(tl).model_dump_json(indent=1), encoding="utf-8")
+        fx.write_text(trim(tl).model_dump_json(indent=1), encoding="utf-8", newline="\n")
         print(f"wrote {fx}")
 
 
