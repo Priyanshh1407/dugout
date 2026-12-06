@@ -39,7 +39,7 @@ def dump(name: str, obj) -> int:
 
 
 def worm(tl: MatchTimeline) -> dict[str, list]:
-    """Win probability before every delivery of both innings (+ the final result)."""
+    """Before every delivery of both innings: [win per team..., tie, p10, p50, p90 of this innings' total]."""
     out = {}
     teams = tl.match.teams
     for inn in (1, 2):
@@ -47,7 +47,9 @@ def worm(tl: MatchTimeline) -> dict[str, list]:
         rows = []
         for d in range(len(balls)):
             r = simulate(state_at(tl, inn, delivery=d), n=WORM_N, seed=SEED)
-            rows.append([round(r.win_prob[t], 4) for t in teams] + [round(r.tie_prob, 4)])
+            pr = r.projection(inn)  # projected final total of this innings (for the chase ladder)
+            rows.append([round(r.win_prob[t], 4) for t in teams] + [round(r.tie_prob, 4),
+                        pr.final_p10, pr.final_p50, pr.final_p90])
         out[str(inn)] = rows
     return out
 

@@ -60,3 +60,9 @@ docs/       debug log, backtest report
 ```
 
 No test calls Cricsheet or an LLM; everything runs on committed fixtures.
+
+## Optional: AI keys
+
+Everything works without keys (rules parser + template text). To turn on the LLM layer,
+copy `.env.example` to `.env` and set `GEMINI_API_KEY` (Groq is the fallback: `GROQ_API_KEY`).
+On Vercel, add the same variables in Project Settings → Environment Variables.

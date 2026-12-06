@@ -15,6 +15,42 @@ Test added so it can't come back: <test name>
 
 ---
 
+### 2026-12-06 — Rules parser turned "agar" into Axar Patel
+Phase: 4
+What I saw: golden set 29/30. "agar Nawaz ki jagah Rauf last over daalta toh?" came back as "Axar Patel plays for India, who are batting, so they can't bowl".
+First guess: the "ki jagah" (instead of) rule picked the wrong player.
+What it actually was: typo-tolerant matching. "agar" (Hindi for "if") is one letter from the alias "axar", so it was read as a player and became the first name in the sentence.
+How I found it: printed the parser's player mentions for that sentence.
+Fix: a small list of common English/Hinglish words that are never fuzzy-matched to names (`NOT_NAMES` in `fallbackParser.ts`). Golden set 30/30.
+Test added so it can't come back: the golden set (`fallbackParser.test.ts`) runs in CI.
+
+### 2026-12-06 — Ladder label "74 now" rendered huge-bold and smeared
+Phase: 5
+What I saw: in the screenshot, the "now" label on the Chase ladder looked heavier and blurred compared with the other labels.
+First guess: the SVG text overlapping another label.
+What it actually was: a CSS class clash. The marker group had class `score`, and `.score` is the giant scoreboard style (display font, weight 800, text glow), which leaked into the SVG text.
+How I found it: compared the computed styles of two ladder labels in DevTools.
+Fix: marker classes are prefixed (`mk-score`, `mk-target`, ...).
+Test added so it can't come back: the 1440/390 visual snapshots.
+
+### 2026-12-06 — All Playwright tests timed out waiting for the scoreboard
+Phase: 5
+What I saw: 13 of 17 browser tests failed with "waiting for getByTestId('over-counter')" right after a rebuild.
+First guess: the data fetch was broken in the production build.
+What it actually was: an old `next start` from a manual check was still holding port 3000. Playwright's `reuseExistingServer` reused it, so the old server was serving pages that referenced chunk files the new build had replaced.
+How I found it: `curl localhost:3000` answered even though I had stopped the server task; `Get-NetTCPConnection -LocalPort 3000` showed the leftover process.
+Fix: killed the process; reran: 17/17. The testing guide now says to free port 3000 before `./tasks.sh e2e`.
+Test added so it can't come back: none (environment issue); documented in docs/testing.md.
+
+### 2026-12-06 — "31/4 at 7.1" didn't match the data
+Phase: 5
+What I saw: a test expected 31/4 at `?at=2.7.1` but got 34/4; another expected 144/5 before the 20th but got 144/4.
+First guess: an off-by-one in the replay position.
+What it actually was: my test expectations were wrong. Axar was run out on the 1st ball of the 7th over, which is 6.1 overs in cricket notation (the plan's "7.1" meant over 7, ball 1). Hardik fell on the first ball of the 20th, so India were 144/4 before it.
+How I found it: printed the ball where `wickets` first became 4.
+Fix: corrected the tests; `?at=` uses cricket notation (overs.balls bowled) everywhere.
+Test added so it can't come back: `match.test.ts` pins 2.6.1 = 31/4 and 2.19.0 = 144/4.
+
 ### 2026-12-06 — Free hit "disappeared" after a wide in the demo match's last over
 Phase: 1
 What I saw: 20th over of India's chase: no-ball (Kohli six), then a wide, then Kohli bowled but not out with 3 byes. A naive "the ball after a no-ball is a free hit" rule marks the wide as the free hit and the byes ball as a normal ball, so the bowled dismissal looks like it should have counted.
