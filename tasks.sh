@@ -10,6 +10,15 @@ else
   py="$root/pipeline/.venv/bin/python"           # macOS / Linux venv
 fi
 
+needs_py() {
+  if ! "$py" -c "import pytest, pandas, pydantic" 2>/dev/null; then
+    echo "pipeline venv is missing or incomplete. Set it up (see README):" >&2
+    echo "  cd pipeline && uv venv --python 3.11 .venv && uv pip install --python .venv -r requirements.txt" >&2
+    exit 1
+  fi
+}
+case "${1:-}" in test|test-slow|data|corpus|types) needs_py ;; esac
+
 case "${1:-}" in
   test)
     (cd "$root/pipeline" && "$py" -m pytest -q)

@@ -33,6 +33,15 @@ How I found it: `gh run view --log-failed`, then deleting `.next` locally reprod
 Fix: `typecheck` script runs `next typegen && tsc --noEmit`.
 Test added so it can't come back: CI itself (clean checkout every run); verified locally by typechecking after `rm -rf .next`.
 
+### 2026-12-06 — Fresh clone: `No module named pytest`
+Phase: 0 (manual test 0.1: fresh clone, README only)
+What I saw: `./tasks.sh test` in a fresh clone failed with `No module named pytest`.
+First guess: tasks.sh pointing at the wrong venv.
+What it actually was: the README said `python -m venv .venv`, which on this machine uses Python 3.14 (the default on PATH), not the pinned 3.11, and the install step hadn't completed, so the venv held only pip. CI never saw it because setup-python pins 3.11.
+How I found it: `pyvenv.cfg` in the clone's venv showed `version = 3.14.3` and `pip list` showed only pip.
+Fix: README setup uses `uv venv --python 3.11` + `uv pip install -r requirements.txt`; `tasks.sh` checks the venv first and prints the setup command instead of a raw import error.
+Test added so it can't come back: manual test 0.1 (fresh clone, README only) stays in the checklist.
+
 ### 2026-12-06 — 17 corpus matches have overs with 5 or 7 legal balls
 Phase: 1
 What I saw: `build_corpus` reports 17 of 1,487 matches with a completed over that isn't 6 legal balls.

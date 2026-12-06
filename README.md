@@ -6,19 +6,23 @@ Replay a real T20 match ball by ball, make the captain's call before the captain
 
 ## Setup
 
-Needs Python 3.11 and Node 22.
+Needs [uv](https://docs.astral.sh/uv/) (it fetches Python 3.11 for you) and Node 22. From the repo root, in Git Bash:
 
 ```bash
-# pipeline
+# pipeline: Python 3.11 venv + pinned packages
 cd pipeline
-python -m venv .venv
-.venv/Scripts/pip install -r requirements.txt   # Git Bash on Windows (macOS/Linux: .venv/bin/pip)
+uv venv --python 3.11 .venv
+uv pip install --python .venv -r requirements.txt
+cd ..
 
 # web
-cd ../web
+cd web
 npm ci
 npx playwright install chromium
+cd ..
 ```
+
+Don't use a bare `python -m venv`: it uses whatever `python` is on your PATH (e.g. 3.14), not the pinned 3.11.
 
 Raw data (only needed to rebuild the processed files; the demo match JSON is committed):
 
