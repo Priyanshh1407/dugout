@@ -129,3 +129,22 @@ test.describe("key-moment chips (S3)", () => {
     });
   }
 });
+
+test("player card: tap a batter, see fitted numbers with the sample size (S4)", async ({ page }) => {
+  await page.goto("/?at=2.12.0&paused=1");
+  await page.getByRole("button", { name: "Virat Kohli" }).click();
+  const card = page.getByRole("dialog", { name: /Virat Kohli: batting/ });
+  await expect(card).toContainText("Gets out less often than an average batter (0.72×)");
+  await expect(card).toContainText("From 1,151 balls faced");
+  await page.keyboard.press("Escape");
+  await expect(card).toBeHidden();
+  await expect(page.getByRole("button", { name: "Virat Kohli" })).toBeFocused();
+});
+
+test("player card: the bowler too, with no accessibility issues", async ({ page }) => {
+  await page.goto("/?at=2.19.0&paused=1");
+  await page.getByRole("button", { name: "Nawaz", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: /Mohammad Nawaz: bowling/ })).toContainText("From 366 balls bowled");
+  const r = await new AxeBuilder({ page }).analyze();
+  expect(r.violations.filter((v) => ["serious", "critical"].includes(v.impact!))).toEqual([]);
+});

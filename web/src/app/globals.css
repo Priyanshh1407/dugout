@@ -531,3 +531,11 @@ body:has(.static)::after, body:has(.static) .lights::before, body:has(.static) .
 .how li { counter-increment: how; display: grid; grid-template-columns: 2.4rem 1fr; font-family: var(--serif); font-size: 1.25rem; line-height: 1.35; max-width: 64ch; }
 .how li::before { content: counter(how, decimal-leading-zero); font-family: var(--mono); font-size: 0.8rem; color: var(--live-small); padding-top: 0.35rem; }
 .how li b { font-weight: 400; font-style: italic; color: var(--live-small); }
+
+/* player cards (S4) */
+.term.player { text-transform: none; letter-spacing: inherit; }
+.crease .pop { left: 0; }
+.pop-list { list-style: none; margin-top: 0.45rem; display: grid; gap: 0.3rem; }
+.pop-list li { padding-left: 0.9rem; position: relative; }
+.pop-list li::before { content: "·"; position: absolute; left: 0.2rem; color: var(--live-small); }
+.pop-now { font-size: 0.95rem; }

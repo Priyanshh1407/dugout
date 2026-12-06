@@ -159,5 +159,8 @@ def fit_params(df: pd.DataFrame, k_bat: float = 150, k_bowl: float = 150,
         meta={"outcomes": OUTCOMES, "k_bat": k_bat, "k_bowl": k_bowl, "bat_tiers": list(bat_tiers),
               "chase_logloss": round(best[0], 5), "deliveries": int(len(df)),
               "matches": int(df["match_id"].nunique()),
-              "from": str(df["date"].min()), "to": str(df["date"].max())},
+              "from": str(df["date"].min()), "to": str(df["date"].max()),
+              # sample sizes behind each multiplier, so the app can always show them
+              "balls_bat": {str(k): int(v) for k, v in df.loc[(y != WIDE) & (y != NOBALL), "batter"].value_counts().items()},
+              "balls_bowl": {str(k): int(v) for k, v in df["bowler"].value_counts().items()}},
     )

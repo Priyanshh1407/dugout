@@ -11,6 +11,7 @@ Files
 - narration.json  verdict text for every fork (number-guarded)
 - explain.json    glossary + "in this match right now" text at the start of every over
 - xi.json         both XIs with display names and aliases (for the what-if parser)
+- players.json    each player's fitted multipliers + the balls behind them (player cards)
 """
 
 from __future__ import annotations
@@ -22,7 +23,7 @@ from pathlib import Path
 from app.ai.texts import GLOSSARY, explain_moment, moment_facts, narrate_fork, pct
 from app.data.models import MatchTimeline
 from app.replay.grid import DEATH_OVERS, aliases, bowler_figures, build_grid, display, summarise
-from app.sim.engine import simulate
+from app.sim.engine import load_params, simulate
 from app.sim.state import state_at
 from scripts.build_match import PROCESSED, ROOT
 
@@ -52,6 +53,28 @@ def worm(tl: MatchTimeline) -> dict[str, list]:
                         pr.final_p10, pr.final_p50, pr.final_p90])
         out[str(inn)] = rows
     return out
+
+
+# outcome indexes in params (see app/sim/outcomes.py): 0 dot, 4 four, 5 six, 6 wicket, 7 wide
+CARD_OUTCOMES = {"dot": 0, "four": 4, "six": 5, "wicket": 6, "wide": 7}
+
+
+def player_cards(tl: MatchTimeline) -> dict:
+    """For the 22 players: the simulator's fitted multipliers vs an average player in the same
+    phase, and how many balls each is based on (0 balls = pure average, shown as such)."""
+    p = load_params()
+    nb, nw = p.meta.get("balls_bat", {}), p.meta.get("balls_bowl", {})
+    cards = {}
+    for team, players in tl.match.players.items():
+        for name in players:
+            bat, bowl = p.bat.get(name), p.bowl.get(name)
+            cards[name] = {
+                "team": team, "display": display(name),
+                "bat": {"balls": nb.get(name, 0), **{k: round(bat[i], 2) for k, i in CARD_OUTCOMES.items() if k in ("four", "six", "wicket")}} if bat else None,
+                "bowl": {"balls": nw.get(name, 0), **{k: round(bowl[i], 2) for k, i in CARD_OUTCOMES.items() if k in ("dot", "four", "six", "wicket")}} if bowl else None,
+                "from": p.meta["from"][:4], "to": p.meta["to"][:4],
+            }
+    return cards
 
 
 def main() -> None:
@@ -117,6 +140,7 @@ def main() -> None:
           for team, players in tl.match.players.items()}
 
     sizes = {
+        "players.json": dump("players.json", player_cards(tl)),
         "match.json": dump("match.json", match),
         "forks.json": dump("forks.json", {"baselines": baselines, "forks": fork_rows, "by_start": by_start}),
         "decisions.json": dump("decisions.json", decisions),

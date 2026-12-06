@@ -1,5 +1,6 @@
 "use client";
 import { momentLine, show, surname, type MatchData, type Snapshot } from "@/lib/match";
+import { PlayerName } from "./PlayerName";
 import { Term } from "./Term";
 
 const pct = (x: number) => `${Math.round(x * 100)}`;
@@ -65,13 +66,13 @@ export function Scoreboard({ m, s, momentKey, secret, summary }:
         <div className="crease">
           {s.batters.map((b, i) => (
             <p key={b.name} className={i === 0 ? "on-strike" : ""}>
-              <span>{show(m, b.name)}{i === 0 && <b aria-label="on strike">*</b>}</span>
+              <span><PlayerName name={b.name} label={show(m, b.name)} role="bat" />{i === 0 && <b aria-label="on strike">*</b>}</span>
               <span className="num">{b.runs}<small> ({b.balls})</small></span>
             </p>
           ))}
           {secret === "batter" && <p className="your-call"><span>New batter</span><span>your call</span></p>}
           {secret === "bowler" && <p className="bowling your-call"><span>Next over</span><span>your call</span></p>}
-          {s.bowler && !s.ended && <p className="bowling"><span>{surname(m, s.bowler)} to bowl</span>
+          {s.bowler && !s.ended && <p className="bowling"><span><PlayerName name={s.bowler} label={surname(m, s.bowler)} role="bowl" /> to bowl</span>
             {s.freeHitNext && <span className="fh"><Term term="free hit" momentKey={momentKey}>free hit</Term></span>}</p>}
         </div>
 
