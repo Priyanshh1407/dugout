@@ -52,14 +52,16 @@ export function CaptainsCall({ m, all, data }: { m: MatchData; all: Pos[]; data:
   const first = useRef<HTMLButtonElement>(null);
 
   // decisions by replay position; at the same position a batter walks in before the next over starts
+  const side = useReplay((r) => r.side);
   const byIndex = useMemo(() => {
     const map = new Map<number, Decision[]>();
     for (const d of data.decisions) {
+      if (side !== "both" && d.team !== side) continue; // only your team's calls
       const i = all.findIndex((p) => p.innings === d.innings && p.d === d.delivery);
       if (i >= 0) map.set(i, [...(map.get(i) ?? []), d].sort((a, b) => (a.kind === "batter" ? -1 : 1) - (b.kind === "batter" ? -1 : 1)));
     }
     return map;
-  }, [data.decisions, all]);
+  }, [data.decisions, all, side]);
   const indexOf = useMemo(() => new Map([...byIndex].flatMap(([i, ds]) => ds.map((d) => [d.id, i] as const))), [byIndex]);
 
   useEffect(() => { localStorage.setItem(KEY, JSON.stringify(saved)); }, [saved]);

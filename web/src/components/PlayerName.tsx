@@ -11,7 +11,7 @@ const loadCards = () => {
   return cardsP;
 };
 
-export function PlayerName({ name, label, role }: { name: string; label: string; role: "bat" | "bowl" }) {
+export function PlayerName({ name, label, role }: { name: string; label: string; role: "bat" | "bowl" | "all" }) {
   const [open, setOpen] = useState(false);
   const [card, setCard] = useState<Card | null | undefined>(undefined);
   const btn = useRef<HTMLButtonElement>(null);
@@ -30,18 +30,25 @@ export function PlayerName({ name, label, role }: { name: string; label: string;
     return () => { document.removeEventListener("keydown", onKey); document.removeEventListener("pointerdown", onDown); };
   }, [open, name]);
 
-  const view = card ? cardLines(card, role) : null;
+  const roles = role === "all" ? (["bat", "bowl"] as const) : [role];
+  const what = role === "all" ? "profile" : role === "bat" ? "batting" : "bowling";
+  const views = card ? roles.map((r) => ({ r, ...cardLines(card, r) })) : [];
   return (
     <span className="term-wrap">
       <button ref={btn} type="button" className="term player" aria-expanded={open} aria-controls={id}
         onClick={() => setOpen((o) => !o)}>{label}</button>
       {open && (
-        <div ref={box} id={id} role="dialog" aria-label={`${card?.display ?? label}: ${role === "bat" ? "batting" : "bowling"}`} className="pop">
-          <p className="pop-k">{card?.display ?? label} · {role === "bat" ? "batting" : "bowling"}</p>
+        <div ref={box} id={id} role="dialog" aria-label={`${card?.display ?? label}: ${what}`} className="pop">
+          <p className="pop-k">{card?.display ?? label} · {what}</p>
           {card === undefined && <p className="pop-def">…</p>}
           {card === null && <p className="pop-def">No record for this player.</p>}
-          {view && view.lines.length > 0 && <ul className="pop-list">{view.lines.map((l) => <li key={l}>{l}</li>)}</ul>}
-          {view && <p className="pop-now">{view.basis}</p>}
+          {views.map((v) => (
+            <div key={v.r}>
+              {role === "all" && <p className="pop-sub">{v.r === "bat" ? "Batting" : "Bowling"}</p>}
+              {v.lines.length > 0 && <ul className="pop-list">{v.lines.map((l) => <li key={l}>{l}</li>)}</ul>}
+              <p className="pop-now">{v.basis}</p>
+            </div>
+          ))}
         </div>
       )}
     </span>

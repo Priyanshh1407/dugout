@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { indexFromAt, inningsSummary, maskSnapshot, positions, snapshot } from "@/lib/match";
-import { BALL_MS, useReplay } from "@/lib/store";
+import { BALL_MS, useReplay, SIDE_KEY } from "@/lib/store";
 import { CaptainsCall } from "./CaptainsCall";
+import { Squad } from "./Squad";
 import { DeathOvers } from "./DeathOvers";
 import { Controls } from "./Controls";
 import { DataCtx, loadData, type Data } from "./data";
@@ -16,6 +17,14 @@ export function Dugout() {
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const { index, playing, speed, step, init, isStatic, fork, secret } = useReplay();
+
+  // your side from last visit (?side=India|Pakistan|both in the URL wins, for sharing a link)
+  useEffect(() => {
+    const q = new URLSearchParams(location.search).get("side");
+    let v: string | null = q;
+    try { v ??= localStorage.getItem(SIDE_KEY); } catch { /* private mode */ }
+    if (v === "India" || v === "Pakistan" || v === "both") useReplay.getState().setSide(v, !!q);
+  }, []);
 
   useEffect(() => {
     let live = true;
@@ -81,6 +90,7 @@ export function Dugout() {
         <Scoreboard m={m} s={s} momentKey={momentKey} secret={secret}
           summary={s.ended ? inningsSummary(m, s.pos.innings) : null} />
         <Controls m={m} all={all} />
+        <Squad m={m} decisions={data.decisions} />
         <CaptainsCall m={m} all={all} data={data} />
         <div className="grid">
           <div className="col-main">

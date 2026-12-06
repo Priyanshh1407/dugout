@@ -86,6 +86,7 @@ body::after {                             /* film grain, so the dark has texture
 /* ---------------------------------------------------------------- masthead */
 
 .mast, .page, .foot { position: relative; z-index: 1; max-width: var(--max); margin: 0 auto; padding-inline: var(--gutter); }
+.page { z-index: 2; } /* above the footer, so the fixed Captain's Call sheet is never painted under footer text */
 .mast {
   display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 2rem;
   padding-top: 4.2rem; padding-bottom: 0.9rem; border-bottom: 1px solid var(--rule-strong);
@@ -549,3 +550,20 @@ body:has(.static)::after, body:has(.static) .lights::before, body:has(.static) .
 .share-score { font-family: var(--display); font-weight: 800; font-size: clamp(7rem, 22vw, 14rem); line-height: 0.85; margin: 1rem 0; }
 .share-score b:first-child { color: var(--live); } .share-score i { color: var(--ink-faint); font-style: normal; margin: 0 0.15em; }
 .share-cta { display: inline-block; margin-top: 1.4rem; padding: 0.9rem 1.3rem; background: var(--live); color: var(--ground); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; }
+
+/* your side + squads */
+.squad { padding: 0.9rem 0; border-bottom: 1px solid var(--rule); }
+.squad-top { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; }
+.side-pick { display: flex; gap: 0.4rem; }
+.side-pick button { min-height: 44px; padding: 0 1rem; border: 1px solid var(--rule-strong); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; font-size: 0.78rem; }
+.side-pick button[aria-pressed="true"] { background: var(--live); color: var(--ground); border-color: var(--live); }
+.squad-k { font-size: 0.8rem; color: var(--ink-dim); }
+.squads summary { cursor: pointer; margin-top: 0.7rem; font-size: 0.8rem; color: var(--ink); text-decoration: underline; text-decoration-color: var(--live); text-underline-offset: 3px; width: fit-content; }
+.squad-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem 2rem; margin: 0.8rem 0; }
+.squad-cols > div { border-top: 1px solid var(--rule); padding-top: 0.6rem; }
+.squad-cols > div.mine { border-top: 2px solid var(--live); }
+.squad-team { font-family: var(--display); font-weight: 800; font-size: 1.5rem; text-transform: uppercase; }
+.squad-team em { font-family: var(--mono, inherit); font-style: normal; font-size: 0.65rem; letter-spacing: 0.12em; color: var(--live-small); margin-left: 0.5rem; vertical-align: middle; }
+.squad-cols ol { list-style: decimal-leading-zero; padding-left: 2.2rem; display: grid; gap: 0.25rem; margin-top: 0.4rem; font-size: 0.9rem; }
+.squad-cols abbr { text-decoration: none; color: var(--ink-dim); font-size: 0.75rem; }
+.pop-sub { font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-dim); margin-top: 0.6rem; }

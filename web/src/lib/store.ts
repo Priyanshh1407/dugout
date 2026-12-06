@@ -21,12 +21,17 @@ type Replay = {
   setSpeed: (s: 1 | 4) => void;
   setFork: (f: ActiveFork | null) => void;
   setSecret: (s: "bowler" | "batter" | null) => void;
+  side: Side;               // whose captain's calls you make (picked in the squad panel)
+  setSide: (s: Side, persist?: boolean) => void;
 };
 
+export type Side = "India" | "Pakistan" | "both";
+export const SIDE_KEY = "dugout.side.v1";
 export const BALL_MS = 1500;
 
 export const useReplay = create<Replay>((set, get) => ({
-  index: 0, total: 1, overKeys: [], playing: false, speed: 1, isStatic: false, fork: null, secret: null,
+  index: 0, total: 1, overKeys: [], playing: false, speed: 1, isStatic: false, fork: null, secret: null, side: "both",
+  setSide: (side, persist = true) => { set({ side }); if (persist) try { localStorage.setItem(SIDE_KEY, side); } catch { /* private mode */ } },
   init: (o) => set({ ...o, fork: null }),
   setIndex: (i) => {
     const { total, overKeys, fork } = get();

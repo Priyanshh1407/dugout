@@ -18,7 +18,7 @@ export type Innings = {
   final_score: number; final_wickets: number;
 };
 export type MatchData = {
-  timeline: { match: { id: string; date: string; venue: string; teams: string[]; winner: string }; innings: Innings[] };
+  timeline: { match: { id: string; date: string; venue: string; teams: string[]; winner: string; players: Record<string, string[]> }; innings: Innings[] };
   teams: string[];
   worm: Record<string, number[][]>; // per innings, before each delivery: [win team0, win team1, tie, p10, p50, p90]
   final: number[];
