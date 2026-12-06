@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { show, type MatchData, type Pos } from "@/lib/match";
 import { scoreCall, verdict } from "@/lib/score";
+import { shareLine } from "@/lib/share";
 import { useReplay } from "@/lib/store";
 import type { Data, Decision } from "./data";
 
@@ -141,6 +142,19 @@ export function CaptainsCall({ m, all, data }: { m: MatchData; all: Pos[]; data:
     return () => { live = false; };
   }, [index, pending, indexOf, data.forks]);
 
+  const [shared, setShared] = useState<string | null>(null);
+  const share = async (fan: number, captain: number) => {
+    const url = `${location.origin}/share/${fan}-${captain}`;
+    const text = `${shareLine(fan, captain)} on Dugout, India v Pakistan 2022.`;
+    try {
+      if (navigator.share) { await navigator.share({ title: "Dugout", text, url }); return; }
+      await navigator.clipboard.writeText(`${text} ${url}`);
+      setShared("Link copied");
+    } catch {
+      setShared(url); // share sheet dismissed or clipboard blocked: show the link to copy by hand
+    }
+  };
+
   const waiting = pending.at(-1);
   const total = active ? (active.d.over >= 16 ? 8000 : 15000) : 1;
 
@@ -150,7 +164,11 @@ export function CaptainsCall({ m, all, data }: { m: MatchData; all: Pos[]; data:
         <span className="label">You vs the captain</span>
         <b>{saved.fan}</b><i>–</i><b>{saved.captain}</b>
         {(saved.fan > 0 || saved.captain > 0 || Object.keys(saved.done).length > 0) &&
-          <button type="button" className="txt" onClick={() => { setSaved(empty()); setReveal(null); }}>Reset</button>}
+          <>
+            <button type="button" className="txt share-btn" data-testid="share" onClick={() => share(saved.fan, saved.captain)}>Share</button>
+            <button type="button" className="txt" onClick={() => { setSaved(empty()); setReveal(null); }}>Reset</button>
+          </>}
+        {shared && <span className="share-note" role="status">{shared}</span>}
       </p>
 
       {active && (

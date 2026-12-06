@@ -539,3 +539,13 @@ body:has(.static)::after, body:has(.static) .lights::before, body:has(.static) .
 .pop-list li { padding-left: 0.9rem; position: relative; }
 .pop-list li::before { content: "·"; position: absolute; left: 0.2rem; color: var(--live-small); }
 .pop-now { font-size: 0.95rem; }
+
+/* share (S1) */
+.vs .share-btn { margin-left: auto; color: var(--live-small); }
+.vs .share-btn + .txt { margin-left: 0.8rem; }
+.share-note { font-size: 0.72rem; color: var(--ink-dim); margin-left: 0.6rem; word-break: break-all; }
+.share { padding-top: 4rem; padding-bottom: 5rem; }
+.share-h { font-family: var(--display); font-weight: 800; font-size: clamp(2.6rem, 8vw, 5.5rem); line-height: 0.92; text-transform: uppercase; margin-top: 0.8rem; max-width: 16ch; }
+.share-score { font-family: var(--display); font-weight: 800; font-size: clamp(7rem, 22vw, 14rem); line-height: 0.85; margin: 1rem 0; }
+.share-score b:first-child { color: var(--live); } .share-score i { color: var(--ink-faint); font-style: normal; margin: 0 0.15em; }
+.share-cta { display: inline-block; margin-top: 1.4rem; padding: 0.9rem 1.3rem; background: var(--live); color: var(--ground); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; }
