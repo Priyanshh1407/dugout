@@ -122,3 +122,15 @@ test("phone: call buttons are thumb-sized and nothing overflows", async ({ page 
   expect(box.height).toBeGreaterThanOrEqual(44);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 });
+
+test.describe("reduced motion", () => {
+  test.use({ reducedMotion: "reduce" });
+  test("no flashing and an instant theme switch", async ({ page }) => {
+    await page.goto("/?at=2.19.0&paused=1");
+    const anim = (sel: string) => page.locator(sel).first().evaluate((el) => getComputedStyle(el).animationName);
+    expect(await anim(".heat")).toBe("none");
+    await page.goto("/?at=2.6.1&paused=1");
+    await expect(page.getByTestId("wicket-banner")).toBeVisible(); // still shown, just not flashed
+    expect(await anim("[data-testid=wicket-banner]")).toBe("none");
+  });
+});

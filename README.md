@@ -4,6 +4,61 @@ Replay a real T20 match ball by ball, make the captain's call before the captain
 
 **Demo match:** India vs Pakistan, ICC Men's T20 World Cup 2022, MCG. Data from [Cricsheet](https://cricsheet.org). Odds are simulations, not predictions.
 
+**Live:** _add your Vercel URL here_ · **How it was tested:** `/backtest` on the site, or [docs/backtest.md](docs/backtest.md)
+
+## What it does
+
+| Feature | What the fan gets |
+|---|---|
+| **Replay** | The whole match ball by ball, with the score, win probability and a worm of India's chances before every ball. `?at=2.19.0` jumps anywhere (innings.overs.balls). |
+| **The Fork** | "What if Shadab had bowled the 20th?" Tap a suggestion or type it (English, Hinglish, nicknames, typos). See the new odds and score range next to reality. |
+| **Chase ladder** | Score, target and the projected total with its 80% range, drawn to scale (2 px per run). |
+| **Captain's Call** | The replay pauses at real decisions (overs 15-20, every wicket after over 6). Pick before the captain; the captain's choice is revealed after the ball and scored against yours. |
+| **Death Overs** | From over 16 the page heats up: a bowler table with win chances for the over, "16 needed off 6" as the hero, wicket flashes. |
+| **Tap-to-explain** | Every underlined term opens a definition plus what it means at this ball. |
+
+## Architecture: why it's precomputed and static
+
+```
+Cricsheet JSON ─► pipeline (Python)
+                   ├─ ball snapshots + state machine
+                   ├─ Monte Carlo simulator (numpy, 9 outcomes per ball, empirical-Bayes player effects)
+                   ├─ backtest on 634 unseen 2024 chases ─► docs/backtest.md
+                   └─ precompute: worm, 243 forks, decisions, death tables, LLM text (number-guarded, cached)
+                        ─► web/public/data/*.json (0.5 MB)
+web (Next.js) ─► static page reads the JSON; one route (/api/parse) turns typed what-ifs into actions
+```
+
+- **Every number comes from the simulator, never the LLM.** The LLM only parses questions and rewrites template sentences; a number guard rejects any sentence containing a number not in the simulator's facts.
+- **Precomputed** so the demo can't break: no backend to wake up, no live LLM call on the page except the optional what-if parser, which falls back to a rules parser (30/30 on the golden set).
+- **Reproducible:** fixed seeds; the LLM text is cached in `data/processed/ai_cache/`, so a keyless `./tasks.sh precompute` rebuilds byte-identical files.
+
+## Testing
+
+| Layer | What | Command |
+|---|---|---|
+| Python | state machine, simulator, backtest maths, number guard, decisions (85 fast + slow) | `./tasks.sh test`, `./tasks.sh test-slow` |
+| Web unit | parser golden set, fork lookup, scoring, ladder geometry, replay maths | `./tasks.sh test` |
+| Browser | replay, forks, explain, Captain's Call, death overs, axe, 390 px, screenshots (30) | `./tasks.sh e2e` |
+| Real LLM | golden set against Gemini/Groq (opt-in, uses quota) | `cd web && RUN_LLM_EVAL=1 npx vitest run src/lib/llmParse.eval.test.ts --silent=false` |
+| Production | demo story on the live URL, every 6 h | `cd web && BASE_URL=https://… npx playwright test prod-smoke` |
+
+Full manual + automated guide: [docs/testing.md](docs/testing.md). Bugs and how they were found: [docs/debug-log.md](docs/debug-log.md).
+
+## Known limits
+
+- No ball-tracking data, so no wagon wheels or pitch maps.
+- Run-outs aren't modelled as a separate outcome; they're part of the wicket rate.
+- No DLS / reduced-overs matches (excluded from fitting and backtest).
+- The simulator slightly overrates chasers who are behind the rate (40-50% bucket in the calibration) and doesn't beat a run-rate projection for the final score after 10 overs (it does after 15). See `/backtest`.
+- Captain's Call answers are protected by honest UX (fetched after the ball), not security: the files are public.
+- The friends leaderboard is mock data, labelled as such.
+
+## AI used
+
+- **In the app:** Google Gemini (`gemini-3.5-flash-lite`) with Groq (`openai/gpt-oss-120b`) as the fallback: parsing typed what-ifs, narrating forks, writing the tap-to-explain lines. All output validated (zod + roster checks + number guard).
+- **Building it:** Claude Code (Anthropic) as a coding assistant.
+
 ## Setup
 
 Needs Python 3.11+ and Node 22. From the repo root, in Git Bash:

@@ -327,54 +327,77 @@ Update the screenshots after an intended design change: `cd web && npx playwrigh
 
 ## Phase 6 — Captain's Call and Death Overs mode
 
-### Automated (⏳ `pipeline/tests/test_decisions.py`, `web/src/lib/score.test.ts`, `web/tests/death.spec.ts`)
+### Automated (✅)
+
+Run: `./tasks.sh test` and `./tasks.sh e2e`. Just these: `cd pipeline && .venv/Scripts/python.exe -m pytest tests/test_decisions.py -v; cd ..`, `cd web && npx vitest run src/lib/score.test.ts; cd ..`, `cd web && npx playwright test tests/death.spec.ts; cd ..`
+
+**Python (`pipeline/tests/test_decisions.py`, 9 tests, no simulation except one)**
 
 | Test | Checks |
 |---|---|
 | `test_last_over_is_a_decision_point` | Over 20 of the chase is a decision |
 | `test_no_duplicate_decisions` | Unique (innings, over, ball, kind) |
-| `test_options_respect_bowling_limits` | Only legal bowlers are offered |
-| `score: call beats captain when clearly higher` | +1 to the fan |
-| `score: no call scores nothing` | 0 – 0 |
-| `score: within 1 point is a draw` | Tiny differences don't score |
-| `card opens exactly once per decision` (Playwright) | Including after a page refresh |
-| `death overs mode, call locks, reveal later` (Playwright) | The heading appears; the call locks; `captain-choice` is hidden until its ball |
-| `reveals.json is not requested before the ball` (Playwright network check) | No leak |
-| `reduced motion: theme switches instantly` (Playwright with `reducedMotion: 'reduce'`) | No animation |
+| `test_options_respect_bowling_limits` | Every alternative has < 4 overs and didn't bowl the previous over |
+| `test_the_20th_is_nawaz_or_iftikhar` | Pakistan's only legal options for the 20th were Nawaz and Iftikhar |
+| `test_who_walks_in_offers_the_real_next_batter` | Regression: after Axar → Hardik, after Hardik → Karthik, after Karthik → Ashwin |
+| `test_vacant_slot_is_filled_after_a_promotion` | Promote Ashwin after Hardik's wicket → Ashwin walks in, Karthik becomes next |
+| `test_vacant_state_simulates_the_same_as_the_real_crease` | With no fork, the vacant state gives identical odds |
+| `test_decisions_file_matches_the_finder` / `test_reveals_name_the_real_choice` | The committed JSON agrees with the code |
+
+**Vitest**
+
+| Test | Checks |
+|---|---|
+| `score.test.ts` (5) | Clearly better call: +1 fan; clearly worse: +1 captain; within 1 point or same call: 0–0; no call: 0–0; hand calculation for the 20th (89.57% vs 85.93% → you win) |
+| `match.test.ts` Phase 6 helpers | The next bowler / new batter is hidden while a call is open; both innings summaries come from the data |
+
+**Playwright (`web/tests/death.spec.ts`, 11 tests)**
+
+| Test | Checks |
+|---|---|
+| `death overs mode, call locks, captain's choice revealed later` | The plan's test, plus: `reveals.json` is not even requested until after the ball |
+| `the 20th: hide the bowler…` | "Nawaz to bowl" and the death table disappear while deciding; pick Iftikhar → reveal Nawaz 85.9%, "You beat the captain.", score 1–0 |
+| `a countdown that runs out is no call` | 8 s in the death overs → "No call. Nothing scored.", 0–0 |
+| `each decision opens once; the score survives a refresh` | localStorage; no repeat card |
+| `who walks in: Karthik is hidden until the call` | Card offers Dinesh Karthik first; reveal shows him |
+| `death overs switch on and off at the right balls` | 1.14.5 normal, 1.15.0 death, 2.0.0 normal, 2.15.0 death, end of match normal + summary |
+| `death table matches the precomputed numbers` | 89.6% / 85.9%; a row opens its fork |
+| `wicket banner`, `axe on the card`, `phone: thumb-sized buttons`, `reduced motion` | Banner on Axar's run-out; 0 serious a11y issues; buttons ≥ 44 px, no overflow at 390 px; no animation with reduced motion |
 
 ### Manual
 
 | # | Do | Expect |
 |---|---|---|
-| 6.1 | Play from over 14 of the chase at ×4 and count the cards | Matches the decisions file; none twice |
-| 6.2 | Before the 20th, pick someone other than Nawaz | Locks; the reveal shows Nawaz; the score updates per the simulator |
+| 6.1 | `?at=2.14.0`, Play at ×4, count the cards to the end | 2-o15 … 2-o20 bowler cards + 2 batter cards in the 20th; none twice |
+| 6.2 | Before the 20th, pick Iftikhar | Locks; after Hardik's wicket the reveal shows Nawaz; 1–0 |
 | 6.3 | Let a countdown run out | "No call"; score unchanged |
-| 6.4 | Refresh mid-chase | Score persists; no repeated cards |
-| 6.5 | Check the network tab during 6.1 | `reveals` for a ball loads only after that ball |
-| 6.6 | Turn on reduced motion in Windows (Settings → Accessibility → Visual effects → Animation effects off) | No flashing; instant theme switch |
-| 6.7 | Watch the death overs on your phone | Readable; buttons are thumb-sized |
-| 6.8 | Hand-score 3 decisions from the decisions JSON | They match the app's score |
+| 6.4 | Refresh mid-chase | Score persists; no repeated cards (Reset clears it) |
+| 6.5 | DevTools → Network, filter `reveals`, then 6.1 | `reveals.json` appears only after the first call's ball |
+| 6.6 | Windows Settings → Accessibility → Visual effects → Animation effects off | No flashing; instant theme switch |
+| 6.7 | Death overs on your phone | Readable; buttons easy to hit with a thumb |
+| 6.8 | Hand-score 3 decisions from `decisions.json` + `forks.json` | Matches the app (rule: > 1 point better wins) |
 
 ---
 
 ## Phase 7 — Deploy, demo and submit
 
-### Automated (⏳ `web/tests/prod-smoke.spec.ts` + scheduled workflow)
+### Automated (✅)
 
 | Test | Checks |
 |---|---|
-| `deployed app serves the demo story` | Runs against `BASE_URL=https://<app>.vercel.app`: page loads, fork chip shows odds |
-| `prod-smoke` scheduled workflow | Runs every 6 h after deploy; alerts you on failure |
+| `web/tests/prod-smoke.spec.ts` | Demo story (fork odds at the 20th), `/backtest` is public, a typed Hinglish what-if gets answered. Run: `cd web && BASE_URL=https://<your-app>.vercel.app npx playwright test prod-smoke; cd ..` |
+| `.github/workflows/prod-smoke.yml` | Same, every 6 hours. Needs the repo variable `PROD_URL` (Settings → Secrets and variables → Actions → Variables) |
+| `test_site_copy_of_the_report_matches_docs` | `/backtest` serves exactly `docs/backtest.md` |
 | CI green on the tagged commit | `v1.0-submission` |
 
 ### Manual
 
 | # | Do | Expect |
 |---|---|---|
-| 7.1 | Open the link in an incognito window on desktop and on a friend's phone over mobile data | Works with no explanation |
-| 7.2 | Remove the LLM key in Vercel and redeploy | The whole demo story still works |
+| 7.1 | Open the link in an incognito window, and on a friend's phone over mobile data | Works, no Vercel login wall, no explanation needed |
+| 7.2 | Remove the LLM keys in Vercel and redeploy (or test with them removed locally) | Whole demo still works: cached text + rules parser |
 | 7.3 | Watch the video with sound off | Captions alone tell the story; ≤ 90 s |
-| 7.4 | Paste the note into a word counter | ≤ 200 words; every AI tool is named |
+| 7.4 | Paste the note into a word counter | ≤ 200 words; every AI tool named |
 | 7.5 | Read the note to someone who doesn't follow cricket | They can say what problem it solves |
-| 7.6 | `git tag v1.0-submission; git push --tags` | The tag points at the deployed, CI-green commit |
-| 7.7 | Submit the form, then screenshot the confirmation | Saved before 21:00 |
+| 7.6 | `git tag v1.0-submission && git push origin v1.0-submission` | Tag points at the deployed, CI-green commit |
+| 7.7 | Submit the form; screenshot the confirmation | Before 21:00 |

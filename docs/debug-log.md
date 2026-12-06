@@ -15,6 +15,39 @@ Test added so it can't come back: <test name>
 
 ---
 
+### 2026-12-06 — "Who walks in?" skipped the batter who actually walked in
+Phase: 6
+What I saw: after Hardik's wicket in the 20th, the reveal said the captain sent in Ashwin, and Karthik wasn't even an option. In reality Karthik walked in. Same at 31/4: Hardik wasn't offered after Axar's run-out.
+First guess: the reveal file mixed up two decisions.
+What it actually was: `state_at` reads the crease from the *next* ball. Right after a wicket, the next ball already shows the new batter, so he counted as "in" and the options started one batter too late. Every "promote" fork was also one wicket late.
+How I found it: printed balls 114–124 of the chase next to the decision's options.
+Fix: `state_at(..., after_wicket=True)` leaves the new batter's slot vacant; `apply_actions` fills it from the (possibly promoted) batting order. Regenerated decisions/forks/narration (243 forks).
+Test added so it can't come back: `test_who_walks_in_offers_the_real_next_batter`, `test_vacant_slot_is_filled_after_a_promotion`, `test_vacant_state_simulates_the_same_as_the_real_crease`.
+
+### 2026-12-06 — The 20th-over reveal vanished before anyone could read it
+Phase: 6
+What I saw: Playwright: after calling the 20th, `captain-choice` showed "Dinesh Karthik", not Nawaz.
+First guess: the reveal looked up the wrong decision.
+What it actually was: the ball after the 20th-over call is Hardik's wicket, itself a decision. The "who walks in?" card opened instantly and replaced the Nawaz reveal.
+How I found it: the test's received text, then stepping the replay one ball at a time.
+Fix: when a reveal lands on the same ball as the next decision, the replay holds 3.5 s on the reveal, then opens the next card.
+Test added so it can't come back: `the 20th: hide the bowler while the call is open, reveal Nawaz after the ball, score it`.
+
+### 2026-12-06 — Spoilers while the call was open
+Phase: 6
+What I saw: with "Who bowls the 20th?" open, the scoreboard said "Nawaz to bowl", and the Fork panel showed a chip "Iftikhar Ahmed bowls the 20th". Chips only list alternatives, so that chip told you Nawaz was the real pick.
+First guess: none; found by looking at screenshots.
+What it actually was: three panels reading the same ball data with no notion of a pending decision.
+Fix: a `secret` flag in the replay store while a card is open: the scoreboard masks the next bowler / new batter (`maskSnapshot`), fork chips and the death table are hidden.
+Test added so it can't come back: `maskSnapshot` unit tests; the Playwright 20th-over test checks "Nawaz to bowl" and the death table are absent while deciding.
+
+### 2026-12-06 — Precompute took 85 minutes
+Phase: 4
+What I saw: ~600 LLM texts at ~12 a minute; near the end every Gemini call returned 429.
+What it actually was: free-tier limits: per-minute at first, then Gemini's daily quota ran out. The fallback worked (Groq wrote the rest) but each text first waited out two Gemini 429s.
+Fix: the cache makes reruns free (a keyless rerun rebuilds identical files in about a minute); `GEMINI_API_KEY= ./tasks.sh precompute` skips Gemini when its quota is gone.
+Test added so it can't come back: `test_rate_limit_waits_then_falls_back_to_groq`; keyless rebuild checked byte-for-byte.
+
 ### 2026-12-06 — Keys added, but the LLM still did nothing
 Phase: 4
 What I saw: precompute said "234 narrations (0 from the LLM)"; the LLM eval was skipped, then (once the keys loaded) scored 6/30 with most answers empty.
