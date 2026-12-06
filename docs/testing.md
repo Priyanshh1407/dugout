@@ -7,7 +7,7 @@ All commands are for **Git Bash** on Windows, and they also work on macOS/Linux.
 **One-time setup in a fresh clone (Git Bash):**
 
 ```bash
-cd pipeline && uv venv --python 3.11 .venv && uv pip install --python .venv -r requirements.txt && cd ..
+cd pipeline && python -m venv .venv && source .venv/Scripts/activate && pip install -r requirements.txt && cd ..
 cd web && npm ci && npx playwright install chromium && cd ..
 ```
 

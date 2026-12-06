@@ -12,8 +12,8 @@ fi
 
 needs_py() {
   if ! "$py" -c "import pytest, pandas, pydantic" 2>/dev/null; then
-    echo "pipeline venv is missing or incomplete. Set it up (see README):" >&2
-    echo "  cd pipeline && uv venv --python 3.11 .venv && uv pip install --python .venv -r requirements.txt" >&2
+    echo "pipeline venv is missing or its packages aren't installed. Set it up (see README):" >&2
+    echo "  cd pipeline && python -m venv .venv && source .venv/Scripts/activate && pip install -r requirements.txt" >&2
     exit 1
   fi
 }

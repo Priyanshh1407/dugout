@@ -6,13 +6,14 @@ Replay a real T20 match ball by ball, make the captain's call before the captain
 
 ## Setup
 
-Needs [uv](https://docs.astral.sh/uv/) (it fetches Python 3.11 for you) and Node 22. From the repo root, in Git Bash:
+Needs Python 3.11+ and Node 22. From the repo root, in Git Bash:
 
 ```bash
-# pipeline: Python 3.11 venv + pinned packages
+# pipeline: create the venv, ACTIVATE it, then install
 cd pipeline
-uv venv --python 3.11 .venv
-uv pip install --python .venv -r requirements.txt
+python -m venv .venv
+source .venv/Scripts/activate        # macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
 cd ..
 
 # web
@@ -22,7 +23,7 @@ npx playwright install chromium
 cd ..
 ```
 
-Don't use a bare `python -m venv`: it uses whatever `python` is on your PATH (e.g. 3.14), not the pinned 3.11.
+Activate the venv **before** `pip install`, otherwise the packages go into your global Python and the venv stays empty. `./tasks.sh` uses the venv's Python directly, so it works whether or not the venv is active.
 
 Raw data (only needed to rebuild the processed files; the demo match JSON is committed):
 

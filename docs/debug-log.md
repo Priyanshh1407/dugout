@@ -37,9 +37,9 @@ Test added so it can't come back: CI itself (clean checkout every run); verified
 Phase: 0 (manual test 0.1: fresh clone, README only)
 What I saw: `./tasks.sh test` in a fresh clone failed with `No module named pytest`.
 First guess: tasks.sh pointing at the wrong venv.
-What it actually was: the README said `python -m venv .venv`, which on this machine uses Python 3.14 (the default on PATH), not the pinned 3.11, and the install step hadn't completed, so the venv held only pip. CI never saw it because setup-python pins 3.11.
-How I found it: `pyvenv.cfg` in the clone's venv showed `version = 3.14.3` and `pip list` showed only pip.
-Fix: README setup uses `uv venv --python 3.11` + `uv pip install -r requirements.txt`; `tasks.sh` checks the venv first and prints the setup command instead of a raw import error.
+What it actually was: the venv was created but never activated, so `pip install` went to the global Python and the venv held only pip. The README didn't have an explicit activate step.
+How I found it: `pip list` inside the clone's venv showed only pip.
+Fix: README setup has an explicit `source .venv/Scripts/activate` before `pip install`; `tasks.sh` checks the venv first and prints the setup command instead of a raw import error. Confirmed the pinned requirements also work on Python 3.14 (CI stays on 3.11).
 Test added so it can't come back: manual test 0.1 (fresh clone, README only) stays in the checklist.
 
 ### 2026-12-06 — 17 corpus matches have overs with 5 or 7 legal balls
