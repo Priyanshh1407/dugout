@@ -1,70 +1,49 @@
-<div align="center">
+# Dugout
 
-# 🏏 D U G O U T
+Dugout replays a real T20 match ball by ball and asks the fan to make the captain's decisions before the captain does. Each call is scored against the captain's real choice by a simulator that was backtested on 634 matches it never saw.
 
-### *Make the captain's call — before the captain does.*
+The demo match is India v Pakistan, ICC Men's T20 World Cup 2022, at the MCG. Pakistan made 159/8; India chased 160 from 31/4, needing 16 off the last over.
 
-**India v Pakistan · ICC Men's T20 World Cup 2022 · MCG · 23 Oct 2022**
-Replayed ball by ball. Every number from a simulator that was backtested on 634 chases it never saw.
+**Live:** https://dugout-azure.vercel.app  
+**Start at the last over:** https://dugout-azure.vercel.app/?at=2.19.0&side=Pakistan  
+**How it was tested:** https://dugout-azure.vercel.app/how-it-works
 
-[![Play it live](https://img.shields.io/badge/▶_PLAY_THE_LAST_OVER-dugout--azure.vercel.app-ff6a1a?style=for-the-badge&labelColor=0a0f0c)](https://dugout-azure.vercel.app/?at=2.19.0)
-&nbsp;
-[![How it was tested](https://img.shields.io/badge/THIRD_UMPIRE-how_it_was_tested-f2f4ee?style=for-the-badge&labelColor=0a0f0c)](https://dugout-azure.vercel.app/how-it-works)
+![The 20th over: the replay pauses and asks who should bowl it](docs/img/hero-call.png)
 
-![Captain's Call: who bowls the 20th over? 16 needed off 6](docs/img/hero-call.png)
+## The problem
 
-</div>
+Fans argue about captaincy after every close match: why that bowler, why that batting order. Highlights show what happened, but there is no way to test what would have happened with a different call.
 
-```
- ┌──────────────────────────────────────────────────────────────────────────┐
- │  PAKISTAN  159/8 (20)                     INDIA  160/6 (20)              │
- │                                                                          │
- │  INDIA 31/4 IN THE 7TH OVER.  KOHLI v RAUF.  16 NEEDED OFF THE LAST 6.   │
- │  A NO-BALL.  A FREE HIT.  2 OFF THE LAST BALL.                           │
- │                                                                          │
- │  "Why did Babar give Nawaz the 20th?"  ── Dugout lets you find out.      │
- └──────────────────────────────────────────────────────────────────────────┘
-```
+## How Dugout works
 
-## 🎯 The fan problem
+1. Pick your side: India, Pakistan or both. You make your captain's calls, and only those are scored.
+2. The replay plays ball by ball and pauses at each of the 21 real decisions in the match (bowling changes from over 15, and the next batter after each wicket from over 6).
+3. You choose against a countdown. The captain's choice is downloaded and revealed only after the ball is bowled.
+4. The simulator compares the two choices by the team's chance of winning, and your score against the captain is kept.
 
-Every big match ends in the same argument: *"Why did he bowl Nawaz?"* *"Why send Karthik ahead of Ashwin?"*
-Fans relive these calls for years — but nobody can test the alternative. Highlights show what happened, not what *could* have.
+At any point you can ask a what-if, such as "what if Shadab had bowled the 20th?", in English or Hinglish, and see the simulated odds and score range next to what actually happened.
 
-**Dugout puts you in the dugout.** Pick your side, and the replay stops at every real captain's decision. You make the call with a countdown running. Then the ball is bowled, the captain's real choice is revealed, and a simulator scores who gave the team the better chance.
+## Features
 
-## ⚡ Play it in 30 seconds
+| Feature | Description |
+|---|---|
+| Replay | Score, win probability and a chart of India's chances before every ball. Any position is linkable, e.g. `?at=2.19.0` (innings.overs.balls). |
+| Your side and squads | Choose the team you support. Both XIs are listed in batting order, with a card for each player. |
+| Captain's Call | Timed decisions at the real decision points, revealed after the ball and scored. |
+| What-ifs | Free-text questions in English, Hinglish, nicknames or with typos, answered from 243 precomputed scenarios. |
+| Death overs | From over 16: each available bowler's win chance for the over, the runs needed, and wicket alerts. |
+| Chase ladder | Score, target and projected total with an 80% range, drawn to scale. |
+| Explanations | Cricket terms can be tapped for a definition and what they mean at the current ball. |
+| Key moments | Jumps to the turning points of the match, located from the data. |
+| Player cards | What the simulator learned about each player, with the number of balls it is based on. |
+| Sharing | A shareable result link with its own preview image. |
+| Offline | Installable; after one visit the replay works without a connection. |
 
 | | |
 |---|---|
-| 🔥 **The last over** — Babar's call: Nawaz or Iftikhar? | [`/?at=2.19.0&side=Pakistan`](https://dugout-azure.vercel.app/?at=2.19.0&side=Pakistan) |
-| 🇮🇳 **Be Rohit** — make India's calls only | [`/?side=India`](https://dugout-azure.vercel.app/?side=India) |
-| 📉 **31/4** — the collapse, then the comeback | [`/?at=2.6.1`](https://dugout-azure.vercel.app/?at=2.6.1) |
-| 🏆 **Bragging rights** — the share card | [`/share/3-1`](https://dugout-azure.vercel.app/share/3-1) |
+| ![Death overs table](docs/img/death-overs.png) | ![Share card](docs/img/share-card.png) |
 
-## 🧢 The playing XI (+ the 12th man)
-
-| # | Feature | What the fan gets |
-|---|---|---|
-| 1 | **Replay** | The whole match ball by ball: score, win probability, and a worm of India's chances before every ball. `?at=2.19.0` jumps anywhere (innings.overs.balls). |
-| 2 | **Your side & squads** | Pick India, Pakistan or both — you only make (and are scored on) your captain's calls. Both XIs in batting order, tap any player. |
-| 3 | **Captain's Call** | The replay pauses at 21 real decisions (overs 15–20, every wicket after over 6). Pick before the captain; the answer is downloaded only *after* the ball. |
-| 4 | **The Fork** | *"agar Nawaz ki jagah Shadab last over daalta toh?"* — type a what-if in English, Hinglish, nicknames or typos. New odds and score range, next to reality. |
-| 5 | **Death Overs** | From over 16 the ground heats up: a bowler table with win chances for the over, "16 needed off 6" as the hero, wicket flashes. |
-| 6 | **Chase ladder** | Score, target and projected total with its 80% range, drawn to true scale (2 px per run). |
-| 7 | **Tap-to-explain** | Every underlined term opens a definition plus what it means *at this ball*. |
-| 8 | **Key moments** | One tap to 31/4, Kohli v Rauf, the last over, the free hit, the last ball — found in the data, not hard-coded. |
-| 9 | **Player cards** | What the simulator learned about each player, in plain words, always with the number of balls behind it. |
-| 10 | **Share card** | *"I out-captained the captains 3–1"* — a link with its own preview image for WhatsApp and X. |
-| 11 | **Offline** | Installable as an app; after one visit the replay works in airplane mode. |
-| 12th | **How it works** | [`/how-it-works`](https://dugout-azure.vercel.app/how-it-works): three lines, then the full backtest. |
-
-<table><tr>
-<td width="62%"><img src="docs/img/death-overs.png" alt="Death Overs: Pakistan's chance with each bowler for the 20th"></td>
-<td width="38%"><img src="docs/img/share-card.png" alt="Share card: I out-captained the captains 3–1"><br><br><sub>The ground turns red from over 16. Iftikhar 89.6% vs Nawaz 85.9% — the simulator's view of Babar's call.</sub></td>
-</tr></table>
-
-## 🏟️ Pitch report: architecture (why it's precomputed and static)
+## Architecture
 
 ```
 Cricsheet JSON ─► pipeline (Python)
@@ -80,7 +59,7 @@ web (Next.js) ─► static page reads the JSON; one route (/api/parse) turns ty
 - **Precomputed** so the demo can't break: no backend to wake up, no live LLM call on the page except the optional what-if parser, which falls back to a rules parser (30/30 on the golden set).
 - **Reproducible:** fixed seeds; the LLM text is cached in `data/processed/ai_cache/`, so a keyless `./tasks.sh precompute` rebuilds byte-identical files.
 
-## 📺 Third umpire: testing
+## Testing
 
 | Layer | What | Command |
 |---|---|---|
@@ -92,7 +71,7 @@ web (Next.js) ─► static page reads the JSON; one route (/api/parse) turns ty
 
 Full manual + automated guide: [docs/testing.md](docs/testing.md). Bugs and how they were found: [docs/debug-log.md](docs/debug-log.md).
 
-## 📝 Known limits (the honest scorecard)
+## Known limits
 
 - No ball-tracking data, so no wagon wheels or pitch maps.
 - Run-outs aren't modelled as a separate outcome; they're part of the wicket rate.
@@ -101,12 +80,12 @@ Full manual + automated guide: [docs/testing.md](docs/testing.md). Bugs and how 
 - Captain's Call answers are protected by honest UX (fetched after the ball), not security: the files are public.
 - The friends leaderboard is mock data, labelled as such.
 
-## 🤖 AI used
+## AI used
 
 - **In the app:** Google Gemini (`gemini-3.5-flash-lite`) with Groq (`openai/gpt-oss-120b`) as the fallback: parsing typed what-ifs, narrating forks, writing the tap-to-explain lines. All output validated (zod + roster checks + number guard).
 - **Building it:** Claude Code (Anthropic) as a coding assistant.
 
-## 🧰 Dressing room: setup
+## Setup
 
 Needs Python 3.11+ and Node 22. From the repo root, in Git Bash:
 
@@ -136,7 +115,7 @@ curl -LO https://cricsheet.org/downloads/ipl_json.zip
 unzip -q t20s_male_json.zip -d t20s && unzip -q ipl_json.zip -d ipl
 ```
 
-## 📋 Commands
+## Commands
 
 Run from the repo root in **Git Bash** (Windows), or any shell on macOS/Linux. CI uses the matching `make` targets.
 
@@ -152,7 +131,7 @@ Run from the repo root in **Git Bash** (Windows), or any shell on macOS/Linux. C
 
 (PowerShell users: `.\tasks.ps1 <task>` does the same.)
 
-## 🗂️ Layout
+## Layout
 
 ```
 pipeline/   Python: Cricsheet → ball snapshots, simulator, backtest, precompute
@@ -163,7 +142,7 @@ docs/       debug log, backtest report
 
 No test calls Cricsheet or an LLM; everything runs on committed fixtures.
 
-## 🔑 Optional: AI keys
+## Optional: AI keys
 
 Everything works without keys (rules parser + template text). To turn on the LLM layer,
 copy `.env.example` to `.env` and set `GEMINI_API_KEY` (Groq is the fallback: `GROQ_API_KEY`).
@@ -171,6 +150,6 @@ On Vercel, add the same variables in Project Settings → Environment Variables.
 Default models: `gemini-3.5-flash-lite` and `openai/gpt-oss-120b` (override with `GEMINI_MODEL` / `GROQ_MODEL`).
 Real-LLM eval: `cd web && RUN_LLM_EVAL=1 npx vitest run src/lib/llmParse.eval.test.ts --silent=false`.
 
----
+## Data
 
-<div align="center"><sub>Ball-by-ball data: <a href="https://cricsheet.org">Cricsheet</a> · Odds are simulations, not predictions · Built for the Dream11 case study</sub></div>
+Ball-by-ball data from [Cricsheet](https://cricsheet.org). Odds are simulations, not predictions.
