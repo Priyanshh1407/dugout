@@ -1,18 +1,26 @@
 # Submission: note and demo video
 
-## The note (draft: fill the [brackets], keep it ≤ 200 words)
+## The note (final, ≤ 200 words)
 
 <!-- note:start -->
-Every big match ends in the same argument: "Why did he bowl Nawaz?" Fans have no way to test a captain's call. In my interviews, [X of Y] cricket fans said [their Day-1 finding, e.g. they argue about captaincy every match]; [Z] had never seen an app let them try the alternative.
+Every big match ends in the same argument: "Why did he bowl Nawaz?" Fans relive captains' calls for years, but nothing lets them test the alternative. Highlights show what happened, never what could have.
 
-Dugout replays India vs Pakistan (T20 World Cup 2022) ball by ball and lets you make the captain's call before the captain does. It pauses at real decisions, reveals the captain's choice after the ball, and scores you against them. Ask any what-if, in English or Hinglish, and see the new odds next to reality.
+Dugout replays India vs Pakistan (T20 World Cup 2022) ball by ball and puts you in the dugout. Pick your side; the replay pauses at the 21 real captain's decisions, you make the call against a countdown, then the captain's choice is revealed after the ball and you're scored against it. Ask any what-if, in English or Hinglish, see the new odds next to reality, and share your score.
 
-Every number comes from a ball-by-ball simulator fitted on 852 T20 matches and backtested on 634 chases it never saw (Brier 0.166 vs 0.182 for a logistic baseline). Its honest verdict: the bowling plan barely mattered; the no-ball and free hit decided the match.
+Every number comes from a ball-by-ball simulator fitted on 852 T20 matches and backtested on 634 chases it never saw (Brier 0.166 vs 0.182 for a logistic baseline). On the famous last over it says Iftikhar would have given Pakistan 89.6%, Nawaz 85.9%.
 
 AI tools: Gemini (Groq as fallback) parses typed what-ifs and writes the commentary and explanations; a number guard rejects any figure the simulator didn't produce, so the AI can't invent stats. Claude Code helped me write the code.
 <!-- note:end -->
 
-Word count: run `awk '/<!-- note:start -->/{f=1;next}/<!-- note:end -->/{f=0}f' docs/submission.md | wc -w` (target ≤ 200 after filling the brackets).
+Word count: 184 (limit 200). Count with Python, not awk: this line would match an awk range.
+Every big match ends in the same argument: "Why did he bowl Nawaz?" Fans relive captains' calls for years, but nothing lets them test the alternative. Highlights show what happened, never what could have.
+
+Dugout replays India vs Pakistan (T20 World Cup 2022) ball by ball and puts you in the dugout. Pick your side; the replay pauses at the 21 real captain's decisions, you make the call against a countdown, then the captain's choice is revealed after the ball and you're scored against it. Ask any what-if, in English or Hinglish, see the new odds next to reality, and share your score.
+
+Every number comes from a ball-by-ball simulator fitted on 852 T20 matches and backtested on 634 chases it never saw (Brier 0.166 vs 0.182 for a logistic baseline). On the famous last over it says Iftikhar would have given Pakistan 89.6%, Nawaz 85.9%.
+
+AI tools: Gemini (Groq as fallback) parses typed what-ifs and writes the commentary and explanations; a number guard rejects any figure the simulator didn't produce, so the AI can't invent stats. Claude Code helped me write the code.
+<!-- note:end -->/{f=0}f' docs/submission.md | wc -w` (target ≤ 200).
 
 ## The 90-second video
 
