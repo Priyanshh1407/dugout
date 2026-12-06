@@ -1,0 +1,30 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# data downloads (rebuilt by `make data`)
+data/raw/
+data/processed/corpus/
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.benchmarks/
+
+# node / next
+node_modules/
+web/.next/
+web/out/
+web/test-results/
+web/playwright-report/
+*.tsbuildinfo
+next-env.d.ts
+
+# os / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

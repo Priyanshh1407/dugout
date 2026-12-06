@@ -1,0 +1,476 @@
+{
+ "$defs": {
+  "BallSnapshot": {
+   "description": "One delivery, plus the innings state *after* it.",
+   "properties": {
+    "innings": {
+     "title": "Innings",
+     "type": "integer"
+    },
+    "over": {
+     "title": "Over",
+     "type": "integer"
+    },
+    "ball_in_over": {
+     "title": "Ball In Over",
+     "type": "integer"
+    },
+    "legal_balls": {
+     "title": "Legal Balls",
+     "type": "integer"
+    },
+    "delivery": {
+     "title": "Delivery",
+     "type": "integer"
+    },
+    "batter": {
+     "title": "Batter",
+     "type": "string"
+    },
+    "non_striker": {
+     "title": "Non Striker",
+     "type": "string"
+    },
+    "bowler": {
+     "title": "Bowler",
+     "type": "string"
+    },
+    "runs_batter": {
+     "title": "Runs Batter",
+     "type": "integer"
+    },
+    "runs_extras": {
+     "title": "Runs Extras",
+     "type": "integer"
+    },
+    "runs_total": {
+     "title": "Runs Total",
+     "type": "integer"
+    },
+    "extras": {
+     "additionalProperties": {
+      "type": "integer"
+     },
+     "default": {},
+     "title": "Extras",
+     "type": "object"
+    },
+    "extra_type": {
+     "anyOf": [
+      {
+       "enum": [
+        "wides",
+        "noballs",
+        "byes",
+        "legbyes",
+        "penalty"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Extra Type"
+    },
+    "is_legal": {
+     "title": "Is Legal",
+     "type": "boolean"
+    },
+    "dismissals": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/Wicket"
+     },
+     "title": "Dismissals",
+     "type": "array"
+    },
+    "score": {
+     "title": "Score",
+     "type": "integer"
+    },
+    "wickets": {
+     "title": "Wickets",
+     "type": "integer"
+    },
+    "run_rate": {
+     "title": "Run Rate",
+     "type": "number"
+    },
+    "target": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Target"
+    },
+    "runs_needed": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Runs Needed"
+    },
+    "balls_left": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Balls Left"
+    },
+    "required_rate": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Required Rate"
+    },
+    "phase": {
+     "enum": [
+      "powerplay",
+      "middle",
+      "death"
+     ],
+     "title": "Phase",
+     "type": "string"
+    },
+    "free_hit": {
+     "title": "Free Hit",
+     "type": "boolean"
+    },
+    "next_free_hit": {
+     "title": "Next Free Hit",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "innings",
+    "over",
+    "ball_in_over",
+    "legal_balls",
+    "delivery",
+    "batter",
+    "non_striker",
+    "bowler",
+    "runs_batter",
+    "runs_extras",
+    "runs_total",
+    "is_legal",
+    "score",
+    "wickets",
+    "run_rate",
+    "phase",
+    "free_hit",
+    "next_free_hit"
+   ],
+   "title": "BallSnapshot",
+   "type": "object"
+  },
+  "Innings": {
+   "properties": {
+    "number": {
+     "title": "Number",
+     "type": "integer"
+    },
+    "batting_team": {
+     "title": "Batting Team",
+     "type": "string"
+    },
+    "bowling_team": {
+     "title": "Bowling Team",
+     "type": "string"
+    },
+    "target": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Target"
+    },
+    "target_overs": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Target Overs"
+    },
+    "balls": {
+     "items": {
+      "$ref": "#/$defs/BallSnapshot"
+     },
+     "title": "Balls",
+     "type": "array"
+    },
+    "bowling_plan": {
+     "items": {
+      "$ref": "#/$defs/OverBowler"
+     },
+     "title": "Bowling Plan",
+     "type": "array"
+    },
+    "batting_order": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Batting Order",
+     "type": "array"
+    },
+    "wickets": {
+     "items": {
+      "$ref": "#/$defs/Wicket"
+     },
+     "title": "Wickets",
+     "type": "array"
+    },
+    "final_score": {
+     "title": "Final Score",
+     "type": "integer"
+    },
+    "final_wickets": {
+     "title": "Final Wickets",
+     "type": "integer"
+    },
+    "legal_balls": {
+     "title": "Legal Balls",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "number",
+    "batting_team",
+    "bowling_team",
+    "balls",
+    "bowling_plan",
+    "batting_order",
+    "wickets",
+    "final_score",
+    "final_wickets",
+    "legal_balls"
+   ],
+   "title": "Innings",
+   "type": "object"
+  },
+  "MatchInfo": {
+   "properties": {
+    "id": {
+     "title": "Id",
+     "type": "string"
+    },
+    "date": {
+     "title": "Date",
+     "type": "string"
+    },
+    "event": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Event"
+    },
+    "venue": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Venue"
+    },
+    "city": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "City"
+    },
+    "teams": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Teams",
+     "type": "array"
+    },
+    "toss_winner": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Toss Winner"
+    },
+    "toss_decision": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Toss Decision"
+    },
+    "winner": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Winner"
+    },
+    "result": {
+     "title": "Result",
+     "type": "string"
+    },
+    "overs": {
+     "title": "Overs",
+     "type": "integer"
+    },
+    "players": {
+     "additionalProperties": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "title": "Players",
+     "type": "object"
+    }
+   },
+   "required": [
+    "id",
+    "date",
+    "teams",
+    "result",
+    "overs",
+    "players"
+   ],
+   "title": "MatchInfo",
+   "type": "object"
+  },
+  "OverBowler": {
+   "properties": {
+    "over": {
+     "title": "Over",
+     "type": "integer"
+    },
+    "bowler": {
+     "title": "Bowler",
+     "type": "string"
+    },
+    "split": {
+     "default": false,
+     "title": "Split",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "over",
+    "bowler"
+   ],
+   "title": "OverBowler",
+   "type": "object"
+  },
+  "Wicket": {
+   "properties": {
+    "player_out": {
+     "title": "Player Out",
+     "type": "string"
+    },
+    "kind": {
+     "title": "Kind",
+     "type": "string"
+    },
+    "fielders": {
+     "default": [],
+     "items": {
+      "type": "string"
+     },
+     "title": "Fielders",
+     "type": "array"
+    },
+    "counts": {
+     "title": "Counts",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "player_out",
+    "kind",
+    "counts"
+   ],
+   "title": "Wicket",
+   "type": "object"
+  }
+ },
+ "properties": {
+  "match": {
+   "$ref": "#/$defs/MatchInfo"
+  },
+  "innings": {
+   "items": {
+    "$ref": "#/$defs/Innings"
+   },
+   "title": "Innings",
+   "type": "array"
+  }
+ },
+ "required": [
+  "match",
+  "innings"
+ ],
+ "title": "MatchTimeline",
+ "type": "object"
+}

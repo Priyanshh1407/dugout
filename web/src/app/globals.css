@@ -1,0 +1,33 @@
+/* Design tokens: "Floodlights". The only colours in the app. */
+:root {
+  --ground: #0a0f0c;        /* night outfield */
+  --ground-2: #111814;      /* raised panels */
+  --ink: #f2f4ee;           /* floodlight white */
+  --ink-dim: #9aa59d;
+  --live: #ff6a1a;          /* signal orange: anything live */
+  --live-small: #ff8a4c;    /* lighter orange for small text (contrast) */
+  --death: #ff2e4d;         /* death-overs takeover only */
+  --team-ind: #3d8bff;      /* data exception: India */
+  --team-pak: #1fae5b;      /* data exception: Pakistan */
+
+  --display: var(--font-display), "Arial Narrow", sans-serif;
+  --mono: var(--font-mono), ui-monospace, monospace;
+  --serif: var(--font-serif), Georgia, serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { background: var(--ground); color: var(--ink); }
+
+body {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100dvh;
+}
+
+:focus-visible { outline: 2px solid var(--live); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
