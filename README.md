@@ -1,47 +1,55 @@
 # Dugout
 
-Dugout replays a real T20 match ball by ball and asks the fan to make the captain's decisions before the captain does. Each call is scored against the captain's real choice by a simulator that was backtested on 634 matches it never saw.
+*Make the captain's call before the captain does.*
 
-The demo match is India v Pakistan, ICC Men's T20 World Cup 2022, at the MCG. Pakistan made 159/8; India chased 160 from 31/4, needing 16 off the last over.
+**Live:** [dugout-azure.vercel.app](https://dugout-azure.vercel.app) · [Start at the last over](https://dugout-azure.vercel.app/?at=2.19.0&side=Pakistan) · [How it was tested](https://dugout-azure.vercel.app/how-it-works)
 
-**Live:** https://dugout-azure.vercel.app  
-**Start at the last over:** https://dugout-azure.vercel.app/?at=2.19.0&side=Pakistan  
-**How it was tested:** https://dugout-azure.vercel.app/how-it-works
+![Over 20, India need 16 off 6. Who bowls it?](docs/img/hero-call.png)
 
-![The 20th over: the replay pauses and asks who should bowl it](docs/img/hero-call.png)
+## The match
 
-## The problem
+MCG, 23 October 2022. India were 31/4 in the seventh over chasing 160. Kohli and Pandya rebuilt, Kohli took Rauf for two sixes in the 19th, and it came down to 16 off the last over. Shaheen, Naseem, Rauf and Shadab had bowled out, so Babar had to choose between the left-arm spin of Mohammad Nawaz and the part-time off-spin of Iftikhar Ahmed. He went with Nawaz. What followed was a wicket, a no-ball hit for six, a free hit that bowled Kohli for three byes, a stumping, and Ashwin leaving a wide before scoring the winning run off the final ball.
 
-Fans argue about captaincy after every close match: why that bowler, why that batting order. Highlights show what happened, but there is no way to test what would have happened with a different call.
+| | Score | Overs |
+|---|---|---|
+| Pakistan | 159/8 | 20 |
+| India | 160/6 | 20 |
 
-## How Dugout works
+*India won by 4 wickets.*
 
-1. Pick your side: India, Pakistan or both. You make your captain's calls, and only those are scored.
-2. The replay plays ball by ball and pauses at each of the 21 real decisions in the match (bowling changes from over 15, and the next batter after each wicket from over 6).
-3. You choose against a countdown. The captain's choice is downloaded and revealed only after the ball is bowled.
-4. The simulator compares the two choices by the team's chance of winning, and your score against the captain is kept.
+Fans still argue about that last over. Dugout lets you replay the match and take the decision yourself.
 
-At any point you can ask a what-if, such as "what if Shadab had bowled the 20th?", in English or Hinglish, and see the simulated odds and score range next to what actually happened.
+## Taking the call
 
-## Features
+Pick a side: India, Pakistan or both. The replay runs ball by ball and stops at each of the 21 real decisions the captains faced: who bowls from over 15 onwards, and who walks in after each wicket from over 6. You have 15 seconds (8 at the death) to choose. The captain's choice is only loaded once the ball has been bowled, then a simulator scores both calls on the team's chance of winning.
 
-| Feature | Description |
-|---|---|
-| Replay | Score, win probability and a chart of India's chances before every ball. Any position is linkable, e.g. `?at=2.19.0` (innings.overs.balls). |
-| Your side and squads | Choose the team you support. Both XIs are listed in batting order, with a card for each player. |
-| Captain's Call | Timed decisions at the real decision points, revealed after the ball and scored. |
-| What-ifs | Free-text questions in English, Hinglish, nicknames or with typos, answered from 243 precomputed scenarios. |
-| Death overs | From over 16: each available bowler's win chance for the over, the runs needed, and wicket alerts. |
-| Chase ladder | Score, target and projected total with an 80% range, drawn to scale. |
-| Explanations | Cricket terms can be tapped for a definition and what they mean at the current ball. |
-| Key moments | Jumps to the turning points of the match, located from the data. |
-| Player cards | What the simulator learned about each player, with the number of balls it is based on. |
-| Sharing | A shareable result link with its own preview image. |
-| Offline | Installable; after one visit the replay works without a connection. |
+For the 20th over, the simulator's numbers for Pakistan:
+
+| Bowler | Overs left | Pakistan win chance |
+|---|---|---|
+| Iftikhar Ahmed | 4 | 89.6% |
+| Mohammad Nawaz (bowled it) | 1 | 85.9% |
+
+You can also ask your own what-if at any ball, in English or Hinglish ("agar Nawaz ki jagah Shadab last over daalta toh?"), and see the simulated result next to what actually happened.
+
+## What's in the app
 
 | | |
 |---|---|
-| ![Death overs table](docs/img/death-overs.png) | ![Share card](docs/img/share-card.png) |
+| Ball-by-ball replay | Score, run rates, win probability and the worm. Any ball is linkable: `?at=2.19.0` is innings 2, over 19, ball 0. |
+| Team sheets | Both XIs in batting order, captain and keeper marked. Tap a player for what the model learned about them, with the number of balls behind it. |
+| Captain's Call | 21 timed decisions, revealed after the ball, scored against the captain. |
+| What-ifs | 243 precomputed scenarios, reachable by typing the question in plain language. |
+| Death overs | From over 16, each available bowler's win chance for the over and the equation in big type. |
+| Chase ladder | Score, target and projected total with an 80% range, drawn to scale. |
+| Key moments | Jump straight to 31/4, Kohli v Rauf, the last over, the free hit or the last ball. |
+| Explanations | Tap any term (required rate, free hit, win probability) for what it means at that ball. |
+| Share | A result link with its own preview card. |
+| Offline | Installable, and the replay works without a connection after the first visit. |
+
+| | |
+|---|---|
+| ![Death overs, 20th over](docs/img/death-overs.png) | ![Share card](docs/img/share-card.png) |
 
 ## Architecture
 
