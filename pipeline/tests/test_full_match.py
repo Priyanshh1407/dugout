@@ -35,6 +35,29 @@ def test_batter_scorecard(demo_match, batter, runs, balls):
     assert (r[batter], faced[batter]) == (runs, balls)
 
 
+def test_dismissed_batters_never_come_back(demo_match):
+    """The cricket version of "retired cars never reappear"."""
+    for inn in demo_match.innings:
+        out: set[str] = set()
+        for b in inn.balls:
+            assert b.batter not in out and b.non_striker not in out, f"{b.over}: dismissed batter is back"
+            out |= {d.player_out for d in b.dismissals if d.counts}
+
+
+def test_teams_bat_and_bowl_from_their_own_xi(demo_match):
+    players = demo_match.match.players
+    for inn in demo_match.innings:
+        for b in inn.balls:
+            assert b.batter in players[inn.batting_team] and b.non_striker in players[inn.batting_team]
+            assert b.bowler in players[inn.bowling_team]
+
+
+def test_phases_in_demo_match(demo_match):
+    for inn in demo_match.innings:
+        assert {b.phase for b in inn.balls if b.over == 6} == {"powerplay"}
+        assert {b.phase for b in inn.balls if b.over == 16} == {"death"}
+
+
 def test_india_31_for_4(demo_match):
     fourth = next(b for b in demo_match.innings[1].balls if b.wickets == 4)
     assert fourth.score == 31

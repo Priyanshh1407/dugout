@@ -9,7 +9,7 @@
         "lint": "eslint",
         "test": "vitest run",
         "e2e": "playwright test",
-        "typecheck": "tsc --noEmit",
+        "typecheck": "next typegen && tsc --noEmit",
         "types:gen": "json2ts -i src/types/match.schema.json -o src/types/match.d.ts --no-additionalProperties"
     },
     "dependencies": {

@@ -24,6 +24,15 @@ How I found it: printed the last over ball by ball with free_hit / next_free_hit
 Fix: free-hit state machine in `app/data/cricsheet.py` (`free_hit` stays on after a wide on a free hit).
 Test added so it can't come back: `test_free_hit_wide_carryover_synthetic`, `test_nawaz_bowled_the_last_over_with_a_free_hit`.
 
+### 2026-12-06 — CI red on the first push: `Cannot find name 'LayoutProps'`
+Phase: 0
+What I saw: `tsc --noEmit` passed locally but failed in GitHub Actions with TS2304 in `src/app/layout.tsx`.
+First guess: a TypeScript version difference between my machine and CI.
+What it actually was: Next.js 16 generates global route types (`LayoutProps`, `PageProps`) into `.next/types` during `dev`/`build`. My local `.next` existed from running Playwright; CI had a clean checkout.
+How I found it: `gh run view --log-failed`, then deleting `.next` locally reproduced it.
+Fix: `typecheck` script runs `next typegen && tsc --noEmit`.
+Test added so it can't come back: CI itself (clean checkout every run); verified locally by typechecking after `rm -rf .next`.
+
 ### 2026-12-06 — 17 corpus matches have overs with 5 or 7 legal balls
 Phase: 1
 What I saw: `build_corpus` reports 17 of 1,487 matches with a completed over that isn't 6 legal balls.
